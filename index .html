@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متحف الروبوت — من الخُردة إلى عمل فني</title>
+<meta name="theme-color" content="#0B1030">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* =====================================================
+   1) المتغيرات والأساسيات
+   ===================================================== */
+:root{
+  --bg1:#070b26; --bg2:#160f4a;
+  --blue:#3ea6ff; --violet:#8a5cff; --gold:#ffc83d; --neon:#5cf2ff;
+  --ok:#38e08c; --bad:#ff5c7a;
+  --ink:#eaf0ff; --muted:#a9b4e8;
+  --card:rgba(18,22,66,.74); --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.65;
+  background:
+    radial-gradient(1200px 700px at 85% -10%,rgba(90,50,200,.35),transparent),
+    radial-gradient(900px 600px at 0% 100%,rgba(11,79,168,.35),transparent),
+    linear-gradient(160deg,var(--bg1),var(--bg2));
+  background-attachment:fixed;min-height:100vh;overflow-x:hidden;
+}
+h1,h2,h3{margin:.2em 0}
+p{margin:.4em 0}
+.muted{color:var(--muted)}
+.center{text-align:center}
+
+/* خلفية المتحف: نجوم + أرضية نيون */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#bg .stars{position:absolute;inset:0;opacity:.7;animation:twinkle 5s ease-in-out infinite alternate;
+  background-image:
+   radial-gradient(2px 2px at 20px 30px,#fff,transparent),
+   radial-gradient(1.5px 1.5px at 120px 80px,#9fd8ff,transparent),
+   radial-gradient(2px 2px at 220px 160px,#ffd77a,transparent),
+   radial-gradient(1.5px 1.5px at 320px 60px,#fff,transparent),
+   radial-gradient(1.5px 1.5px at 60px 190px,#d6b8ff,transparent);
+  background-size:360px 240px}
+#bg .floor{position:absolute;left:-50%;right:-50%;bottom:-8%;height:42%;
+  background:
+   repeating-linear-gradient(90deg,rgba(92,242,255,.20) 0 2px,transparent 2px 70px),
+   repeating-linear-gradient(0deg,rgba(138,92,255,.20) 0 2px,transparent 2px 50px);
+  transform:perspective(500px) rotateX(62deg);transform-origin:bottom;
+  -webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent)}
+#app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 14px 150px}
+
+/* =====================================================
+   2) الأزرار والبطاقات
+   ===================================================== */
+.btn{font:inherit;font-weight:800;font-size:1.05rem;color:#fff;border:0;cursor:pointer;padding:11px 26px;border-radius:999px;
+  background:linear-gradient(135deg,var(--violet),var(--blue));
+  box-shadow:0 0 18px rgba(92,160,255,.55),inset 0 -3px 0 rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px) scale(1.03)}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(135deg,#ffd75e,#ff9f2e);color:#2a1b00;box-shadow:0 0 20px rgba(255,200,61,.6),inset 0 -3px 0 rgba(0,0,0,.18)}
+.btn.ghost{background:transparent;border:2px solid rgba(92,242,255,.5);box-shadow:none}
+.btn.big{font-size:1.3rem;padding:14px 34px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.link-btn{font:inherit;background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline;margin-top:12px}
+.card{background:var(--card);border:1px solid rgba(92,242,255,.28);border-radius:var(--r);padding:20px;
+  box-shadow:0 0 0 1px rgba(138,92,255,.15),0 10px 40px rgba(0,0,0,.4),0 0 30px rgba(92,160,255,.12);backdrop-filter:blur(8px)}
+.inp{font:inherit;font-size:1.2rem;width:100%;padding:12px 16px;border-radius:14px;border:2px solid rgba(92,242,255,.5);
+  background:rgba(8,10,45,.8);color:var(--ink);text-align:center;outline:none}
+.inp:focus{box-shadow:0 0 18px rgba(92,242,255,.6)}
+
+/* =====================================================
+   3) شريط الحالة (HUD)
+   ===================================================== */
+#hud{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 -14px 12px;padding:8px 14px;
+  background:rgba(7,11,38,.82);backdrop-filter:blur(10px);border-bottom:1px solid rgba(92,242,255,.25)}
+body[data-screen="login"] #hud{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:rgba(138,92,255,.25);border:1px solid rgba(138,92,255,.6);font-weight:800;white-space:nowrap}
+.hud-mid{flex:1;display:flex;gap:14px;min-width:240px}
+.meter{flex:1;display:flex;align-items:center;gap:6px;font-weight:800}
+.bar{flex:1;height:14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(255,255,255,.2)}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffd75e,#ff9f2e);box-shadow:0 0 12px rgba(255,200,61,.8);transition:width .6s}
+.bar.prog i{background:linear-gradient(90deg,var(--violet),var(--neon));box-shadow:0 0 12px rgba(92,242,255,.8)}
+.hud-right{display:flex;align-items:center;gap:8px}
+.icon{font:inherit;font-size:1.25rem;width:42px;height:42px;border-radius:50%;border:1px solid rgba(92,242,255,.5);background:rgba(20,26,90,.8);color:#fff;cursor:pointer;position:relative}
+.icon:hover{box-shadow:0 0 14px rgba(92,242,255,.7)}
+.icon sup{position:absolute;top:-4px;inset-inline-end:-4px;background:var(--gold);color:#2a1b00;border-radius:99px;padding:0 6px;font-size:.7rem;font-weight:900}
+
+/* =====================================================
+   4) الشاشات
+   ===================================================== */
+.screen{display:none}
+.screen.active{display:block;animation:screenIn .6s ease both}
+#s-stage{position:relative;min-height:60vh}
+
+/* دخول */
+.login{max-width:520px;margin:6vh auto 0;text-align:center;padding:26px 24px}
+.title{font-size:clamp(2rem,6vw,3rem);font-weight:900;margin:.1em 0;
+  background:linear-gradient(90deg,var(--neon),var(--violet),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(92,242,255,.45))}
+.subtitle{font-size:1.3rem;color:var(--gold);font-weight:800;margin:0 0 6px}
+.lead{color:var(--muted)}
+.login label{display:block;margin:14px 0 6px;font-weight:800}
+.login .btn{margin-top:16px}
+#loginRobo{width:150px;margin:0 auto}
+
+/* =====================================================
+   5) خريطة المتحف
+   ===================================================== */
+.map-top{text-align:center;margin:6px 0 10px}
+.mapsay{display:inline-block;background:#fff;color:#1a1f55;font-weight:800;padding:8px 18px;border-radius:18px;max-width:640px;box-shadow:0 6px 20px #0007}
+.map{position:relative;border-radius:var(--r);padding:130px 16px 34px;overflow:hidden;border:1px solid rgba(92,242,255,.35);
+  background:linear-gradient(180deg,rgba(20,26,100,.7),rgba(40,20,100,.7));box-shadow:0 0 40px rgba(92,160,255,.25) inset}
+.dark{position:absolute;inset:0;background:#02030f;opacity:var(--dark,.55);pointer-events:none;transition:opacity 1.6s;z-index:4}
+.deco{position:absolute;top:10px;font-size:1.6rem;opacity:0;transition:opacity 1.2s;z-index:3;filter:drop-shadow(0 0 8px var(--gold))}
+.deco.on{opacity:1}
+.deco.d1{inset-inline-start:14px}.deco.d2{left:50%;transform:translateX(-50%)}.deco.d3{inset-inline-end:14px}
+.path{position:relative;z-index:6;display:flex;align-items:flex-start;justify-content:space-between}
+.node{flex:0 0 auto;width:128px;background:none;border:0;color:inherit;font:inherit;text-align:center;cursor:pointer;position:relative}
+.orb{display:grid;place-items:center;width:88px;height:88px;margin:0 auto;border-radius:50%;font-size:2.3rem;
+  background:radial-gradient(circle at 30% 30%,#5a46d6,#1b1b6b);border:3px solid var(--violet);box-shadow:0 0 18px rgba(138,92,255,.7);transition:.3s}
+.node.current .orb{border-color:var(--gold);box-shadow:0 0 28px rgba(255,200,61,.95);animation:pulse 1.6s infinite}
+.node.done .orb{border-color:var(--ok);box-shadow:0 0 20px rgba(56,224,140,.8)}
+.node.locked .orb{filter:grayscale(.8);opacity:.7}
+.node .tick{position:absolute;top:-4px;inset-inline-end:16px;background:var(--ok);color:#052;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:900}
+.nm{display:block;font-weight:900;margin-top:6px}
+.ms{display:block;font-size:.8rem;color:var(--muted)}
+.link{flex:1;height:6px;margin-top:41px;border-radius:6px;background:rgba(255,255,255,.18);transition:.6s}
+.link.on{background:linear-gradient(90deg,var(--ok),var(--neon));box-shadow:0 0 12px var(--ok)}
+#mapRobo{position:absolute;left:0;top:0;width:92px;z-index:7;pointer-events:none;filter:drop-shadow(0 0 12px rgba(92,242,255,.8));
+  transition:left 1.3s cubic-bezier(.5,0,.2,1),top 1.3s cubic-bezier(.5,0,.2,1)}
+#mapRobo.walking svg{animation:bob .35s ease-in-out infinite}
+#mapRobo.walking .wheel{animation:spin .5s linear infinite}
+.map-cta{text-align:center;margin-top:16px}
+
+/* =====================================================
+   6) المراحل
+   ===================================================== */
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.mission{font-size:1.25rem;font-weight:900;color:var(--gold)}
+.dots{display:flex;gap:8px;flex-wrap:wrap}
+.dot{padding:3px 12px;border-radius:99px;font-size:.85rem;font-weight:800;background:rgba(255,255,255,.1);color:var(--muted);border:1px solid rgba(255,255,255,.2)}
+.dot.on{background:var(--violet);color:#fff;border-color:var(--neon);box-shadow:0 0 12px rgba(138,92,255,.8)}
+.dot.done{background:rgba(56,224,140,.25);color:#cfffe6;border-color:var(--ok)}
+.fade-in{animation:screenIn .5s ease both}
+.bigemoji{font-size:4rem}
+.intro{max-width:620px;margin:3vh auto 0;padding:28px}
+.intro h2{font-size:1.7rem;color:var(--neon)}
+.intro p{font-size:1.15rem}
+
+/* الأسئلة */
+.qcard{max-width:760px;margin:0 auto}
+.qmeta{color:var(--gold);font-weight:800}
+.qtext{font-size:1.5rem;margin:.3em 0 .7em}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:right;font:inherit;font-size:1.15rem;font-weight:700;padding:14px 18px;border-radius:16px;
+  border:2px solid rgba(138,92,255,.55);background:rgba(30,34,96,.85);color:var(--ink);cursor:pointer;transition:.15s}
+.opt:hover:not([disabled]){border-color:var(--neon);transform:translateX(-4px);box-shadow:0 0 16px rgba(92,242,255,.4)}
+.opt.good{background:rgba(56,224,140,.25);border-color:var(--ok);box-shadow:0 0 18px rgba(56,224,140,.6)}
+.opt.bad{background:rgba(255,92,122,.22);border-color:var(--bad);animation:shake .4s}
+.qactions{margin-top:14px;text-align:center}
+
+/* تحدي الوقت */
+.tc-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.timer{font-size:2rem;font-weight:900;min-width:64px;text-align:center;color:var(--neon);text-shadow:0 0 14px var(--neon)}
+.timer.low{color:var(--bad);text-shadow:0 0 14px var(--bad);animation:pulse .6s infinite}
+.tc-bar{flex:1;height:14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.tc-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--bad),var(--gold),var(--ok));transition:width .25s linear}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.mat{font:inherit;font-weight:800;color:var(--ink);cursor:pointer;padding:12px 8px;border-radius:16px;border:2px solid rgba(138,92,255,.5);background:rgba(30,34,96,.85);transition:.15s}
+.mat .me{display:block;font-size:2.2rem}
+.mat:hover{border-color:var(--neon)}
+.mat.sel{border-color:var(--gold);background:rgba(255,200,61,.2);box-shadow:0 0 16px rgba(255,200,61,.6);transform:translateY(-3px)}
+.mat.right{border-color:var(--ok);background:rgba(56,224,140,.25)}
+.mat.wrong{border-color:var(--bad);background:rgba(255,92,122,.25);animation:shake .4s}
+.tc-msg{min-height:1.6em;margin:10px 0;font-weight:800;text-align:center}
+.tc-actions{text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* مختبر التركيب */
+.lab h2{text-align:center}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.rig{display:grid;grid-template-areas:". head eye" "arm body ." ". wheel .";grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{min-height:104px;border:2px dashed rgba(92,242,255,.7);border-radius:16px;background:rgba(10,14,60,.7);padding:8px;text-align:center;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.2s}
+.slot b{font-size:1.05rem}
+.slot small{color:var(--muted);font-size:.78rem}
+.slot .fill{font-size:2.2rem;line-height:1}
+.slot.over,.slot:hover{background:rgba(92,242,255,.18);box-shadow:0 0 18px rgba(92,242,255,.7)}
+.slot.filled{border-style:solid;border-color:var(--ok);background:rgba(56,224,140,.18);box-shadow:0 0 16px rgba(56,224,140,.6)}
+.slot.pop{animation:popIn .5s}
+.slot.shake,.part.shake{animation:shake .4s}
+.tray{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.part{width:112px;padding:12px 8px;font:inherit;font-weight:800;color:var(--ink);border-radius:18px;border:2px solid var(--gold);background:rgba(60,40,120,.85);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  box-shadow:0 0 14px rgba(255,200,61,.4)}
+.part .pe{display:block;font-size:2.4rem}
+.part.sel{background:rgba(255,200,61,.3);transform:translateY(-4px) scale(1.05)}
+.part.dragging{opacity:.35}
+.part.used{display:none}
+.dgh{position:fixed;z-index:400;pointer-events:none;transform:translate(-50%,-50%) scale(1.15);width:100px;text-align:center;font-weight:800;padding:10px;border-radius:16px;background:rgba(255,200,61,.85);color:#2a1b00;box-shadow:0 8px 24px #000a}
+.dgh .pe{display:block;font-size:2.4rem}
+.alive-robo{width:230px;margin:0 auto}
+.alive svg{animation:bob 1.4s ease-in-out infinite}
+.alive .wheel{animation:spin 1s linear infinite}
+.alive .ant{animation:pulse 1s infinite}
+
+/* الإنقاذ */
+.alarm{background:rgba(255,92,122,.18);border:2px solid var(--bad);border-radius:16px;padding:10px;text-align:center;font-weight:900;font-size:1.2rem;animation:alarm 1s infinite;margin-bottom:12px}
+.rescue-robo{width:150px;margin:0 auto;filter:grayscale(.6)}
+.rescue-robo.fixed{filter:none}
+
+/* مصمم الروبوت */
+.designer{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:start}
+.preview{text-align:center;position:sticky;top:90px}
+.preview .robot-wrap{width:210px;margin:0 auto}
+.grp{margin-bottom:12px}
+.grp h3{font-size:1rem;color:var(--gold);margin-bottom:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.choice{font:inherit;font-weight:800;color:var(--ink);padding:7px 16px;border-radius:99px;border:2px solid rgba(138,92,255,.6);background:rgba(30,34,96,.85);cursor:pointer}
+.choice.on{border-color:var(--gold);background:rgba(255,200,61,.25);box-shadow:0 0 12px rgba(255,200,61,.6)}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff3;cursor:pointer}
+.sw.on{border-color:#fff;box-shadow:0 0 14px #fff}
+.factory{max-width:560px;margin:3vh auto 0;text-align:center}
+.fbar{height:18px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:14px 0}
+.fbar i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--violet),var(--neon));transition:width .6s}
+
+/* قاعة العرض */
+.hall{position:relative;text-align:center;padding:30px 10px 24px;overflow:hidden;border-radius:var(--r);border:1px solid rgba(255,200,61,.5);
+  background:linear-gradient(#0a0e33,#1a1050);box-shadow:0 0 40px rgba(255,200,61,.25)}
+.spot{position:absolute;top:0;left:50%;width:340px;height:100%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(255,230,140,.38),transparent 92%);
+  clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);animation:spot 3s ease-in-out infinite alternate}
+.hall>*{position:relative}
+.hall .spot{position:absolute}
+.pedestal{width:230px;height:34px;margin:0 auto;border-radius:10px;background:linear-gradient(#ffd75e,#b8801a);box-shadow:0 0 25px rgba(255,200,61,.7)}
+.plaque{display:inline-block;margin-top:12px;padding:8px 20px;border-radius:12px;background:linear-gradient(135deg,#ffd75e,#c8901f);color:#2a1b00;font-weight:900;font-size:1.1rem}
+.visitors{margin-top:10px;font-size:1.6rem;letter-spacing:6px}
+
+/* الفوز */
+.win{max-width:760px;margin:2vh auto 0;padding:26px}
+.trophy{font-size:4.5rem;animation:bob 1.6s ease-in-out infinite;filter:drop-shadow(0 0 20px var(--gold))}
+.cert{font-size:1.3rem}
+.win-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.win-stats div{background:rgba(138,92,255,.2);border:1px solid rgba(138,92,255,.6);border-radius:16px;padding:10px}
+.win-stats small{display:block;color:var(--muted)}
+.win-stats b{font-size:1.35rem;color:var(--gold)}
+.winbot{width:200px;margin:6px auto}
+.badge-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+.bdg{width:128px;padding:10px 6px;border-radius:16px;background:rgba(30,34,96,.85);border:2px solid rgba(255,255,255,.18);font-size:.85rem}
+.bdg .be{display:block;font-size:2rem}
+.bdg.got{border-color:var(--gold);box-shadow:0 0 14px rgba(255,200,61,.6)}
+.bdg:not(.got){opacity:.55;filter:grayscale(1)}
+.win-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+
+/* =====================================================
+   7) المرشد روبو (الزاوية)
+   ===================================================== */
+#guide{position:fixed;inset-inline-start:10px;bottom:10px;z-index:25;display:flex;align-items:flex-end;gap:8px;pointer-events:none;max-width:min(92vw,430px)}
+body[data-screen="login"] #guide,body[data-screen="win"] #guide,body[data-screen="map"] #guide{display:none}
+#guideBot{width:96px;flex:none;filter:drop-shadow(0 0 10px rgba(92,242,255,.7))}
+.bubble{background:#fff;color:#1a1f55;border-radius:18px 18px 4px 18px;padding:9px 14px;font-weight:800;font-size:.95rem;box-shadow:0 6px 20px #0008;transition:opacity .6s}
+.bubble.pop{animation:popIn .35s}
+.bubble.faded{opacity:0}
+
+/* =====================================================
+   8) الطبقات العامة: مودال، توست، أبواب، تأثيرات
+   ===================================================== */
+#modal{position:fixed;inset:0;z-index:280;display:none;place-items:center;background:rgba(3,5,25,.72);backdrop-filter:blur(4px);padding:16px}
+#modal.open{display:grid}
+#modalBox{max-width:620px;width:100%;max-height:88vh;overflow:auto;background:rgba(16,20,70,.96);border:1px solid var(--neon);border-radius:var(--r);padding:22px;box-shadow:0 0 40px rgba(92,242,255,.35);animation:popIn .35s}
+.modal-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.gain{color:var(--gold);font-weight:900;font-size:1.15rem}
+.bag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
+.bag-it{background:rgba(30,34,96,.9);border:2px solid var(--gold);border-radius:14px;padding:10px;text-align:center;font-weight:800}
+.bag-it span{display:block;font-size:2rem}
+table.t{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:8px}
+table.t th,table.t td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.15);text-align:center}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stat-grid div{background:rgba(138,92,255,.2);border:1px solid rgba(138,92,255,.6);border-radius:12px;padding:8px;text-align:center}
+.stat-grid b{display:block;color:var(--gold);font-size:1.2rem}
+#toast{position:fixed;top:84px;left:50%;transform:translate(-50%,-20px);z-index:290;background:#fff;color:#1a1f55;font-weight:900;padding:10px 20px;border-radius:99px;box-shadow:0 8px 24px #0009;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.badge-pop{position:fixed;top:90px;left:50%;transform:translateX(-50%);z-index:295;padding:12px 24px;border-radius:18px;font-weight:900;font-size:1.15rem;color:#2a1b00;
+  background:linear-gradient(135deg,#ffd75e,#ff9f2e);box-shadow:0 0 30px rgba(255,200,61,.9);animation:badgeIn 3.2s ease both;pointer-events:none;text-align:center}
+#power{position:fixed;inset:0;display:grid;place-items:center;z-index:250;pointer-events:none;opacity:0;font-size:clamp(1.8rem,7vw,4rem);font-weight:900;color:var(--gold);
+  text-shadow:0 0 30px var(--gold),0 0 60px var(--neon);text-align:center;background:radial-gradient(circle,rgba(92,242,255,.25),transparent 60%)}
+#power.show{animation:powerAnim 2.2s ease both}
+.float{position:fixed;z-index:260;pointer-events:none;font-weight:900;font-size:1.5rem;color:var(--gold);text-shadow:0 2px 8px #000;animation:floatUp 1.2s ease forwards}
+#doors{position:fixed;inset:0;z-index:300;pointer-events:none}
+#doors.closed{pointer-events:all}
+.door{position:absolute;top:0;bottom:0;width:51%;background:linear-gradient(180deg,#14196b,#2a1470);box-shadow:0 0 50px rgba(92,242,255,.5) inset;transition:transform .55s cubic-bezier(.7,0,.3,1)}
+.door.l{left:0;transform:translateX(-102%);border-right:3px solid var(--neon)}
+.door.r{right:0;transform:translateX(102%);border-left:3px solid var(--neon)}
+#doors.closed .door{transform:none}
+.emblem{position:absolute;inset:0;display:grid;place-items:center;font-size:2rem;font-weight:900;color:var(--neon);text-shadow:0 0 20px var(--neon);opacity:0;transition:opacity .3s .2s;text-align:center}
+#doors.closed .emblem{opacity:1}
+.secret{position:absolute;z-index:6;width:36px;height:36px;border-radius:50%;border:0;background:radial-gradient(circle,#ffd75e,transparent 70%);color:#fff7c2;font-size:18px;cursor:pointer;opacity:.5;animation:twinkle 1.6s ease-in-out infinite alternate}
+.cf{position:fixed;top:-20px;width:10px;height:16px;z-index:310;pointer-events:none;animation:fall linear forwards}
+
+/* =====================================================
+   9) الحركات
+   ===================================================== */
+@keyframes screenIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes twinkle{from{opacity:.35}to{opacity:.95}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes popIn{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes floatUp{from{transform:translateY(0);opacity:1}to{transform:translateY(-70px);opacity:0}}
+@keyframes powerAnim{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.05)}80%{opacity:1}100%{opacity:0;transform:scale(1.2)}}
+@keyframes badgeIn{0%{opacity:0;transform:translate(-50%,-30px)}12%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0}}
+@keyframes alarm{0%,100%{background:rgba(255,92,122,.18)}50%{background:rgba(255,92,122,.4)}}
+@keyframes spot{from{opacity:.6}to{opacity:1}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.wheel{transform-box:fill-box;transform-origin:center}
+.ant{transform-box:fill-box;transform-origin:center}
+svg.robot{width:100%;height:auto;display:block;overflow:visible}
+
+/* =====================================================
+   10) الموبايل والشاشات الصغيرة
+   ===================================================== */
+@media (max-width:700px){
+  #app{padding:0 10px 170px}
+  #hud{margin:0 -10px 10px;padding:6px 10px;gap:6px}
+  .hud-mid{order:3;flex:1 1 100%;min-width:0}
+  .hud-right{margin-inline-start:auto}
+  .icon{width:38px;height:38px;font-size:1.1rem}
+  .path{flex-direction:column;align-items:center}
+  .link{width:6px;height:74px;margin:0;flex:none}
+  .map{padding:100px 10px 24px}
+  #mapRobo{width:64px}
+  .node{width:150px}
+  .orb{width:76px;height:76px;font-size:2rem}
+  .lab-grid,.designer{grid-template-columns:1fr}
+  .preview{position:static}
+  .preview .robot-wrap{width:160px}
+  .rig{gap:6px}
+  .slot{min-height:88px;padding:4px}
+  .slot small{font-size:.68rem}
+  .part{width:92px}
+  .qtext{font-size:1.25rem}
+  .opt{font-size:1.05rem}
+  .win-stats{grid-template-columns:1fr}
+  #guideBot{width:66px}
+  .bubble{font-size:.85rem;padding:7px 10px}
+  .login{margin-top:2vh}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+
+/* ===== ترقية v2: كومبو، نجوم، فرز، معايرة، إكسسوارات ===== */
+.chip.rank{background:rgba(255,200,61,.18);border-color:rgba(255,200,61,.6);color:var(--gold)}
+#streakChip{background:rgba(255,120,40,.28);border-color:#ff8a3d;animation:pulse 1s infinite}
+.starline{display:block;letter-spacing:2px;font-size:1.1rem;color:var(--gold);filter:drop-shadow(0 0 6px rgba(255,200,61,.8))}
+.starline .off{opacity:.25;filter:grayscale(1)}
+.sorter{max-width:860px;margin:0 auto}
+.sort-top{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:1.2rem;color:var(--gold)}
+.belt{position:relative;height:124px;border-radius:18px;overflow:hidden;margin:12px 0;border:2px solid var(--neon);
+  background:repeating-linear-gradient(90deg,#1b1f55 0 28px,#262b70 28px 56px);box-shadow:0 0 22px rgba(92,242,255,.35) inset}
+.belt::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,var(--violet),var(--neon));opacity:.75}
+.belt-item{position:absolute;top:12px;left:-140px;width:112px;text-align:center;font-weight:800;font-size:.85rem;padding:6px;border-radius:14px;
+  background:rgba(255,200,61,.92);color:#2a1b00;box-shadow:0 0 16px rgba(255,200,61,.8)}
+.belt-item .pe{display:block;font-size:2.4rem;line-height:1.1}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bin{font:inherit;font-weight:900;color:var(--ink);padding:14px 6px;border-radius:18px;border:3px solid;cursor:pointer;transition:.15s;background:rgba(30,34,96,.85)}
+.bin .be{display:block;font-size:2.2rem}
+.bin[data-bin=plastic]{border-color:#3ea6ff}.bin[data-bin=paper]{border-color:#ffc83d}.bin[data-bin=metal]{border-color:#b5bdd8}
+.bin:hover{transform:translateY(-3px);box-shadow:0 0 16px rgba(92,242,255,.5)}
+.bin.flash-ok{background:rgba(56,224,140,.4)}
+.bin.flash-bad{background:rgba(255,92,122,.4);animation:shake .4s}
+.pads{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:380px;margin:14px auto}
+.pad{font:inherit;font-size:2.8rem;padding:22px 0;border-radius:22px;border:3px solid var(--pc);background:rgba(30,34,96,.85);color:#fff;cursor:pointer;transition:.15s}
+.pad:disabled{cursor:default}
+.pad.lit{background:var(--pc);box-shadow:0 0 34px var(--pc);transform:scale(1.07)}
+.choice.locked{opacity:.55;border-style:dashed}
+.resume{border:1px solid var(--gold);border-radius:16px;padding:12px;margin:10px 0;background:rgba(255,200,61,.12)}
+.resume .btn{margin:6px 4px 0}
+.story-bot{width:130px;margin:6px auto}.story-bot svg{animation:bob 1.6s ease-in-out infinite}
+.typed{min-height:3.6em;font-size:1.2rem;font-weight:700}
+.arena{position:relative;height:340px;border-radius:18px;overflow:hidden;border:2px solid var(--neon);touch-action:manipulation;
+  background:radial-gradient(circle at 50% 120%,rgba(138,92,255,.4),transparent 60%),linear-gradient(#0a0e33,#1a1050);box-shadow:0 0 24px rgba(92,242,255,.35) inset}
+.arena.hurt{animation:shake .4s}
+.arena-msg{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-weight:800;color:var(--muted);padding:0 12px;pointer-events:none}
+.fall{position:absolute;top:-64px;width:64px;height:64px;padding:0;border-radius:50%;border:2px solid var(--gold);background:rgba(60,40,120,.92);font-size:2rem;cursor:pointer;
+  animation:fallanim var(--d,4s) linear forwards;box-shadow:0 0 14px rgba(255,200,61,.5)}
+.fall.caught{animation:popOut .3s forwards;pointer-events:none}
+@keyframes fallanim{from{top:-64px}to{top:100%}}
+@keyframes popOut{to{transform:scale(1.7);opacity:0}}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin:10px 0}
+.gal figure{margin:0;background:rgba(30,34,96,.7);border:1px solid rgba(255,200,61,.4);border-radius:14px;padding:6px}
+.gal .gbot{width:76px;margin:0 auto}
+.gal figcaption{font-size:.8rem;font-weight:800}
+.ord-list{display:grid;gap:10px;max-width:640px;margin:0 auto}
+.ord .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#2a1b00;margin-inline-end:10px;font-weight:900}
+.ord.done{border-color:var(--ok);background:rgba(56,224,140,.22);pointer-events:none}
+.minis{position:absolute;left:0;right:0;bottom:2px;height:30px;z-index:5;pointer-events:none}
+.mini{position:absolute;bottom:0;font-size:1.5rem;animation:minwalk 14s linear infinite alternate;filter:drop-shadow(0 0 6px var(--neon))}
+@keyframes minwalk{from{left:2%}to{left:92%}}
+table.t tr.me{background:rgba(255,200,61,.2);font-weight:900}
+.win-stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}
+@media (max-width:700px){.arena{height:300px}#hRank{display:none}.bins{gap:6px}.bin{padding:10px 2px;font-size:.9rem}.belt-item{width:98px}.pads{max-width:300px}}
+</style>
+</head>
+<body data-screen="login">
+<noscript>هذه اللعبة تحتاج JavaScript لتعمل.</noscript>
+
+<div id="bg"><div class="stars"></div><div class="floor"></div></div>
+
+<div id="app">
+  <!-- شريط الحالة -->
+  <header id="hud">
+    <span class="chip" id="hName">👤</span><span class="chip rank" id="hRank"></span>
+    <div class="hud-mid">
+      <div class="meter"><span>⚡</span><div class="bar"><i id="eBar"></i></div><b id="eTxt">0%</b></div>
+      <div class="meter"><span>🚀</span><div class="bar prog"><i id="pBar"></i></div><b id="pTxt">0%</b></div>
+    </div>
+    <div class="hud-right">
+      <span class="chip" id="streakChip" hidden>🔥 x<b id="stk">0</b></span><span class="chip">⭐ <b id="pts">0</b></span>
+      <button class="icon" id="bagBtn" aria-label="حقيبة روبو">🎒<sup id="bagN">0</sup></button>
+      <button class="icon" id="badgeBtn" aria-label="الشارات">🏅</button>
+      <button class="icon" id="sndBtn" aria-label="الصوت">🔊</button>
+      <button class="icon" id="exitBtn" aria-label="خروج">🏠</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1) شاشة الدخول -->
+    <section id="s-login" class="screen active">
+      <div class="login card">
+        <div id="loginRobo"></div>
+        <h1 class="title">متحف الروبوت</h1>
+        <p class="subtitle">من الخُردة إلى عمل فني</p>
+        <p class="lead">أهلاً بيك يا مهندس صغير! أنا <b>روبو</b> وهكون مرشدك في المغامرة 🤖</p>
+        <div class="resume" id="resumeBox" hidden></div>
+        <label for="nameIn">اسمك إيه؟</label>
+        <input id="nameIn" class="inp" maxlength="20" autocomplete="off" placeholder="اكتب اسمك هنا">
+        <button id="startBtn" class="btn gold big">ابدأ المغامرة 🚀</button><br>
+        <button id="teacherBtn" class="btn ghost">👩‍🏫 وضع المعلم</button>
+        <p class="muted" style="margin-top:18px;font-size:.82rem;line-height:1.7">إعداد: شهاب حجازي أحمد<br>تحت إشراف: د. مها محمود<br>التربية الفنية — الصف الثالث الابتدائي</p>
+      </div>
+    </section>
+
+    <!-- 2) خريطة المتحف -->
+    <section id="s-map" class="screen">
+      <div class="map-top">
+        <h2>🗺️ خريطة المتحف</h2>
+        <p id="mapSay" class="mapsay"></p>
+      </div>
+      <div class="map" id="map">
+        <div class="dark" id="dark"></div>
+        <div class="minis" id="minis"></div>
+        <span class="deco d1">💡✨</span><span class="deco d2">🤖🤖</span><span class="deco d3">🎨🖼️</span>
+        <div id="mapRobo"><div id="mapRobotSvg"></div></div>
+        <div class="path" id="path"></div>
+      </div>
+      <div class="map-cta"><button id="goBtn" class="btn gold big"></button></div>
+    </section>
+
+    <!-- 3) شاشة المرحلة (المحتوى ديناميكي) -->
+    <section id="s-stage" class="screen">
+      <div class="stage-head"><div class="mission" id="missionTitle"></div><div class="dots" id="stepDots"></div></div>
+      <div id="stageBody"></div>
+    </section>
+
+    <!-- 4) شاشة الفوز -->
+    <section id="s-win" class="screen"></section>
+  </main>
+</div>
+
+<!-- المرشد روبو -->
+<aside id="guide" aria-live="polite">
+  <div id="guideBot"></div>
+  <div class="bubble" id="bubble"><span id="bubbleText"></span></div>
+</aside>
+
+<div id="modal"><div id="modalBox" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<div id="power">⚡ ROBO POWERED UP ⚡</div>
+<div id="doors"><div class="door l"></div><div class="door r"></div><div class="emblem">🤖 متحف الروبوت</div></div>
+
+<script>
+/* =====================================================
+   متحف الروبوت — منطق اللعبة
+   الأقسام: أدوات | الصوت | الحالة | الروبوت SVG | واجهة عامة |
+            الخريطة | المراحل (1،2،3) | الفوز | وضع المعلم | التشغيل
+   ===================================================== */
+(() => {
+'use strict';
+
+/* ---------- 1) أدوات صغيرة ---------- */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- 2) الصوت (WebAudio بسيط) ---------- */
+let SOUND = true, AC = null;
+function tone(f, d = .12, type = 'sine', v = .05, t0 = 0) {
+  if (!SOUND) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + t0;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) { /* الصوت اختياري */ }
+}
+const sfx = {
+  click: () => tone(520, .08),
+  ok:    () => { tone(660, .1); tone(880, .16, 'sine', .06, .1); },
+  bad:   () => tone(170, .25, 'sawtooth', .04),
+  door:  () => { tone(120, .4, 'triangle', .06); tone(90, .4, 'triangle', .05, .15); },
+  power: () => { [440, 554, 659, 880].forEach((f, i) => tone(f, .18, 'square', .04, i * .1)); },
+  win:   () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .22, 'sine', .06, i * .12)); }
+};
+
+/* ---------- 3) البيانات التعليمية ---------- */
+const TOTAL_TASKS = 20;   // 7 (مرحلة 1) + 7 (مرحلة 2) + 6 (مرحلة 3)
+const ITEMS = {
+  bottle: { e: '🧴', n: 'زجاجة بلاستيك' },
+  box:    { e: '📦', n: 'كرتونة' },
+  caps:   { e: '🔵', n: 'أغطية' },
+  wire:   { e: '➰', n: 'أسلاك' },
+  can:    { e: '🥫', n: 'علبة معدنية' },
+  deco:   { e: '✨', n: 'قطع ديكور' }
+};
+/* الإجابة الصحيحة دائمًا أول خيار (a:0) والخيارات بتتخلط وقت العرض */
+const Q1 = [
+  { q: 'إيه هي «الخُردة»؟', o: ['حاجات قديمة مش بنستخدمها وممكن نعيد استخدامها', 'حاجات جديدة لسه في علبتها', 'أكل بناكله كل يوم', 'ألعاب بنشتريها من المحل'],
+    hint: 'الخُردة حاجات قديمة… بس ممكن تبقى كنز لو استخدمناها صح!', item: 'bottle', say: 'برافو! أول خامة: زجاجة بلاستيك 🧴 دخلت حقيبتي!' },
+  { q: 'أي خامة تنفع نعمل منها رأس الروبوت؟', o: ['علبة كرتون صغيرة ونظيفة', 'ماء في كوب', 'قطعة تلج', 'نار صغيرة'],
+    hint: 'دوّر على حاجة خفيفة وشكلها مربع.', item: 'box', say: 'ممتاز! كرتونة 📦 جديدة في الحقيبة.' },
+  { q: 'أغطية الزجاجات الملونة بنعمل بيها إيه في الروبوت؟', o: ['عيون وأزرار للروبوت', 'بنشرب فيها شاي', 'بنكتب بيها الواجب', 'بنلبسها في الرجل'],
+    hint: 'غطاء صغير ومدوّر… شبه إيه في وش الروبوت؟', item: 'caps', say: 'جامد! أغطية 🔵 هنعمل منها عيون.' },
+  { q: 'الأسلاك الملونة الآمنة (من غير كهرباء) بتنفع نعمل منها…', o: ['أذرع وهوائي للروبوت', 'مكنسة للأرض', 'غدا للروبوت', 'سخان للأكل'],
+    hint: 'الأسلاك بتتني وتتحرك… زي إيه في الروبوت؟', item: 'wire', say: 'أحسنت! أسلاك ➰ للأذرع.' },
+  { q: 'ليه إعادة استخدام الخُردة مفيدة للبيئة؟', o: ['لأنها بتقلل القمامة وتحافظ على الأرض', 'لأنها بتزود الزبالة', 'لأنها بتوسخ الشارع', 'مش مفيدة خالص'],
+    hint: 'لما نعيد الاستخدام… القمامة بتزيد ولا بتقل؟', item: 'can', say: 'رائع! علبة معدنية 🥫 كمان في الحقيبة.' }
+];
+const Q3 = [
+  { q: 'إيه اللي بيحوّل الخُردة لعمل فني جميل؟', o: ['الخيال والتنظيم والألوان', 'الإهمال والتكسير', 'رميها في الشارع', 'النوم بس'],
+    hint: 'الفنان بيفكر ويرتّب ويلوّن.' },
+  { q: 'لما نعرض الروبوت في المتحف بنكتب جنبه إيه؟', o: ['اسم العمل واسم الفنان', 'قائمة الأكل', 'رقم الأتوبيس', 'مش بنكتب أي حاجة'],
+    hint: 'المتحف بيعرّف الزوار بصاحب العمل.' },
+  { q: 'قبل ما نستخدم الخامات في الفن لازم…', o: ['ننضفها ونتأكد إنها آمنة', 'نستخدمها وهي متسخة', 'نكسر الزجاج', 'نلعب بالنار'],
+    hint: 'سلامتنا أولًا!' }
+];
+const TC = [
+  { id: 'bottle', e: '🧴', n: 'زجاجة بلاستيك فاضية', ok: true },
+  { id: 'box',    e: '📦', n: 'كرتونة نظيفة', ok: true },
+  { id: 'caps',   e: '🔵', n: 'أغطية زجاجات', ok: true },
+  { id: 'wire',   e: '➰', n: 'أسلاك ملونة آمنة', ok: true },
+  { id: 'can',    e: '🥫', n: 'علبة معدنية نظيفة', ok: true },
+  { id: 'paper',  e: '📰', n: 'جرائد قديمة نظيفة', ok: true },
+  { id: 'knife',  e: '🔪', n: 'سكين حادة', ok: false, why: 'السكين بتجرح! الأدوات الحادة مع الكبار بس.' },
+  { id: 'battery',e: '🔋', n: 'بطارية قديمة', ok: false, why: 'البطاريات القديمة فيها مواد ضارة، منقربلهاش.' },
+  { id: 'food',   e: '🍌', n: 'أكل فاسد', ok: false, why: 'الأكل الفاسد ريحته وحشة وبيجيب ميكروبات.' },
+  { id: 'nail',   e: '🔩', n: 'مسمار صدئ', ok: false, why: 'المسمار الصدئ ممكن يجرحك.' }
+];
+const TCBY = Object.fromEntries(TC.map(t => [t.id, t]));
+const SORT = [
+  { e: '🧴', n: 'زجاجة مياه', b: 'plastic' }, { e: '🔵', n: 'غطاء زجاجة', b: 'plastic' }, { e: '🛍️', n: 'كيس بلاستيك', b: 'plastic' },
+  { e: '📦', n: 'كرتونة', b: 'paper' }, { e: '📰', n: 'جريدة قديمة', b: 'paper' }, { e: '🥚', n: 'علبة بيض كرتون', b: 'paper' },
+  { e: '🥫', n: 'علبة معدنية', b: 'metal' }, { e: '🥄', n: 'ملعقة قديمة', b: 'metal' }, { e: '➰', n: 'سلك نحاس', b: 'metal' }
+];
+const SORT_BINS = { plastic: ['🧴', 'بلاستيك'], paper: ['📦', 'ورق وكرتون'], metal: ['🥫', 'معادن'] };
+const ACCS = [
+  { id: 'none',   n: 'بدون',      hint: '', ok: () => true },
+  { id: 'bow',    n: '🎀 فيونكة', hint: '', ok: () => true },
+  { id: 'phones', n: '🎧 سماعات', hint: 'خد شارة «سريع البرق» في تحدي الوقت', ok: () => S.badges.includes('lightning') },
+  { id: 'crown',  n: '👑 تاج',    hint: 'اجمع 250 نقطة', ok: () => S.points >= 250 },
+  { id: 'wings',  n: '🪽 أجنحة',  hint: 'خد 3 نجوم في أي مرحلة', ok: () => S.stars.some(x => x === 3) },
+  { id: 'shades', n: '🕶️ نظارة', hint: 'خد شارة «خبير الفرز» بالفرز بدون غلطة', ok: () => S.badges.includes('sorter') },
+  { id: 'cape',   n: '🦸 عباءة',  hint: 'خد شارة «ذاكرة حديدية» في المعايرة', ok: () => S.badges.includes('memory') }
+];
+
+const FALL = [
+  { e: '🧴', g: 1 }, { e: '📦', g: 1 }, { e: '🥫', g: 1 }, { e: '🔵', g: 1 }, { e: '➰', g: 1 }, { e: '📰', g: 1 },
+  { e: '🔋', g: 0 }, { e: '🔪', g: 0 }, { e: '🍌', g: 0 }
+];
+const STEPS3 = ['نجمع الخامات النظيفة والآمنة', 'نفكر ونخطط شكل العمل الفني', 'نركّب القطع ونلصقها', 'نلوّن العمل ونزيّنه', 'نكتب بطاقة الاسم ونعرضه في المتحف'];
+
+const PARTS = [
+  { id: 'head',  n: 'الرأس',  hint: 'خفيف ومربع',    item: 'box',    say: 'الرأس اتركّب! كرتونة خفيفة بتحمي العقل 🧠' },
+  { id: 'body',  n: 'الجسم',  hint: 'طويل ومجوّف',   item: 'bottle', say: 'الجسم تمام! الزجاجة مجوّفة وبتشيل القطع 🔋' },
+  { id: 'eye',   n: 'العين',  hint: 'صغيرة ومدوّرة', item: 'caps',   say: 'عيني بتلمع! غطاء صغير ومدوّر 👀' },
+  { id: 'arm',   n: 'الذراع', hint: 'بتتني وتتحرك',  item: 'wire',   say: 'الذراع بتتحرك! السلك بيتني بسهولة 💪' },
+  { id: 'wheel', n: 'العجلة', hint: 'بتتدحرج',       item: 'can',    say: 'العجلة جاهزة! العلبة الدائرية بتتدحرج 🛞' }
+];
+const TOOLS = [
+  { id: 'tape',  e: '🩹', n: 'شريط لاصق', ok: true },
+  { id: 'glue',  e: '🧴', n: 'غراء الأطفال الآمن', ok: true },
+  { id: 'color', e: '🖍️', n: 'ألوان وأقلام', ok: true },
+  { id: 'fire',  e: '🔥', n: 'ولاعة', ok: false, why: 'النار خطر جدًا ومنلمسهاش أبدًا!' },
+  { id: 'knife', e: '🔪', n: 'سكين حادة', ok: false, why: 'الأدوات الحادة بتجرح، بنستخدمها مع الكبار بس.' },
+  { id: 'elec',  e: '⚡', n: 'سلك كهرباء مكشوف', ok: false, why: 'الكهرباء خطر! ممنوع نقرّب منها.' }
+];
+const BADGES = {
+  brain:    { e: '🧠', n: 'عقل روبوت',         d: 'جاوبت كل أسئلة المرحلة 1 من أول مرة', secret: false },
+  recycle:  { e: '♻️', n: 'بطل إعادة التوظيف', d: 'أنهيت مرحلة اكتشاف الخامات', secret: false },
+  engineer: { e: '🔧', n: 'مهندس صغير',        d: 'ركّبت روبو بنجاح', secret: false },
+  savior:   { e: '🚑', n: 'منقذ روبو',         d: 'أصلحت روبو بالأدوات الآمنة', secret: false },
+  artist:   { e: '🎨', n: 'فنان الخُردة',      d: 'صممت روبوتك الخاص', secret: false },
+  expert:   { e: '⚡', n: 'خبير روبو',         d: 'وصّلت الطاقة لـ 100%', secret: false },
+  lightning:{ e: '⏱️', n: 'سريع البرق',        d: 'خلّصت تحدي الوقت بسرعة', secret: true },
+  hunter:   { e: '🔎', n: 'صائد الأسرار',      d: 'لقيت القطع السرية الثلاثة', secret: true },
+  clean:    { e: '🛡️', n: 'مرحلة بلا أخطاء',   d: 'خلّصت مرحلة كاملة بدون غلطة', secret: true },
+  sorter:   { e: '🗂️', n: 'خبير الفرز',       d: 'فرزت كل الخامات بدون غلطة', secret: false },
+  combo:    { e: '🔥', n: 'سلسلة نار',        d: 'جاوبت 5 مرات متتالية صح', secret: false },
+  memory:   { e: '🧩', n: 'ذاكرة حديدية',     d: 'عايرت روبو بدون غلطة', secret: true },
+  starcol:  { e: '🌟', n: 'جامع النجوم',      d: 'جمعت 7 نجوم أو أكتر', secret: true },
+  catcher:  { e: '🎯', n: 'صياد الخُردة', d: 'خلّصت صيد الخُردة من غير ما تلمس خامة خطر', secret: false }
+};
+const NODES = [
+  { e: '🚪', t: 'بوابة الخامات', m: 'المهمة 01' },
+  { e: '🔧', t: 'ورشة التصنيع',  m: 'المهمة 02' },
+  { e: '🎨', t: 'معرض الإبداع',  m: 'المهمة 03' },
+  { e: '🏆', t: 'قاعة الأبطال',  m: 'المهمة الأخيرة' }
+];
+const TEACHER_CODE = 'TEACHER-2026';
+const LS_KEY = 'robo_museum_students_v1';
+
+/* ---------- 4) الحالة والتخزين ---------- */
+const S = {};
+function freshState() {
+  Object.assign(S, { id: '', name: '', points: 0, energy: 30, tasks: 0, unlocked: 0, stageDone: [false, false, false],
+    bag: [], badges: [], mistakes: [0, 0, 0], hints: 0, secrets: [false, false, false], design: null, lastNode: 0, finished: false, busy: false, streak: 0, bestStreak: 0, stars: [0, 0, 0], rank: '' });
+}
+freshState();
+const pct = () => S.finished ? 100 : Math.min(100, Math.round(S.tasks / TOTAL_TASKS * 100));
+function loadAll() { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch (e) { return []; } }
+function saveAll(a) { try { localStorage.setItem(LS_KEY, JSON.stringify(a)); } catch (e) { /* التخزين اختياري */ } }
+const SAVE_KEY = 'robo_museum_save_v1';
+function saveProgress() {
+  if (!S.id || S.finished) return;
+  try { const { busy, ...snap } = S; localStorage.setItem(SAVE_KEY, JSON.stringify(snap)); } catch (e) { /* الحفظ اختياري */ }
+}
+function readSave() {
+  try {
+    const o = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    return o && typeof o.id === 'string' && o.id && typeof o.name === 'string' && Number.isInteger(o.unlocked) && o.unlocked >= 0 && o.unlocked <= 3 && !o.finished ? o : null;
+  } catch (e) { return null; }
+}
+function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* اختياري */ } }
+function applySave(o) {
+  freshState(); const base = { ...S };
+  for (const k of Object.keys(base)) {
+    if (k in o && typeof o[k] === typeof base[k] && Array.isArray(o[k]) === Array.isArray(base[k])) S[k] = o[k];
+  }
+  ['mistakes', 'stars', 'stageDone', 'secrets'].forEach(k => { if (!Array.isArray(S[k]) || S[k].length !== 3) S[k] = [...base[k]]; });
+  S.busy = false; S.lastNode = S.unlocked;
+}
+function saveRecord() {
+  if (!S.id) return;
+  const all = loadAll();
+  const rec = { id: S.id, name: S.name, points: S.points, pct: pct(), badges: [...S.badges], mistakes: [...S.mistakes], stageDone: [...S.stageDone], finished: S.finished, stars: [...S.stars], design: S.design ? { head: S.design.head, body: S.design.body, eyes: S.design.eyes, arms: S.design.arms, color: S.design.color, acc: S.design.acc, name: S.design.name } : null, t: Date.now() };
+  const i = all.findIndex(r => r.id === S.id);
+  if (i >= 0) all[i] = rec; else all.push(rec);
+  saveAll(all.slice(-300));
+}
+
+/* ---------- 5) رسم الروبوت (SVG) ---------- */
+const MASCOT = { head: 'square', body: 'box', eyes: 'round', arms: 'wire', color: '#6c8cff' };
+function robotSVG(c, mood = 'happy') {
+  const col = c.color || '#6c8cff', dk = '#141a4d', neon = '#5cf2ff', gold = '#ffc83d';
+  const st = `stroke="${dk}" stroke-width="4" stroke-linejoin="round"`;
+  let head;
+  if (c.head === 'round') head = `<ellipse cx="100" cy="82" rx="48" ry="42" fill="${col}" ${st}/>`;
+  else if (c.head === 'tv') head = `<rect x="52" y="42" width="96" height="76" rx="24" fill="${col}" ${st}/><rect x="42" y="68" width="12" height="26" rx="4" fill="${gold}" ${st}/><rect x="146" y="68" width="12" height="26" rx="4" fill="${gold}" ${st}/>`;
+  else head = `<rect x="54" y="42" width="92" height="76" rx="12" fill="${col}" ${st}/>`;
+  const screen = `<rect x="64" y="56" width="72" height="44" rx="12" fill="#0b1030" stroke="${neon}" stroke-width="2"/>`;
+  const dy = mood === 'sad' ? 3 : 0, big = mood === 'wow' ? 2 : 0;
+  let eyes;
+  if (c.eyes === 'visor') eyes = `<rect class="eye" x="72" y="${68 + dy}" width="56" height="${12 + big}" rx="6" fill="${neon}"/>`;
+  else if (c.eyes === 'dot') eyes = `<circle class="eye" cx="84" cy="${74 + dy}" r="${5 + big}" fill="${neon}"/><circle class="eye" cx="116" cy="${74 + dy}" r="${5 + big}" fill="${neon}"/>`;
+  else eyes = `<circle class="eye" cx="84" cy="${74 + dy}" r="${8 + big}" fill="${neon}"/><circle class="eye" cx="116" cy="${74 + dy}" r="${8 + big}" fill="${neon}"/><circle cx="86" cy="${76 + dy}" r="3" fill="#0b1030"/><circle cx="118" cy="${76 + dy}" r="3" fill="#0b1030"/>`;
+  let mouth;
+  if (mood === 'sad') mouth = `<path d="M88 95 Q100 86 112 95" stroke="${neon}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="128" cy="86" r="3" fill="#7cc8ff"/>`;
+  else if (mood === 'think') mouth = `<path d="M90 91 H110" stroke="${neon}" stroke-width="3" stroke-linecap="round"/>`;
+  else if (mood === 'wow') mouth = `<path d="M88 88 Q100 106 112 88 Z" fill="${neon}"/>`;
+  else mouth = `<path d="M86 89 Q100 99 114 89" stroke="${neon}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const top = c.head === 'round' ? 40 : 42;
+  const antenna = `<line x1="100" y1="${top}" x2="100" y2="22" stroke="${dk}" stroke-width="4"/><circle class="ant" cx="100" cy="18" r="7" fill="${gold}" ${st}/>`;
+  let body;
+  if (c.body === 'round') body = `<rect x="62" y="126" width="76" height="80" rx="34" fill="${col}" ${st}/>`;
+  else if (c.body === 'barrel') body = `<path d="M66 128 Q54 166 66 206 H134 Q146 166 134 128 Z" fill="${col}" ${st}/>`;
+  else body = `<rect x="62" y="126" width="76" height="80" rx="10" fill="${col}" ${st}/>`;
+  const chest = `<circle cx="100" cy="160" r="12" fill="${gold}" ${st}/><circle cx="100" cy="160" r="5" fill="#fff6c8"/><path d="M80 190 H120" stroke="${dk}" stroke-width="3" stroke-linecap="round"/>`;
+  let arm;
+  if (c.arms === 'claw') arm = `<line x1="64" y1="146" x2="38" y2="172" stroke="${col}" stroke-width="10" stroke-linecap="round"/><path d="M38 172 l-10 4 M38 172 l-2 12" stroke="${gold}" stroke-width="6" stroke-linecap="round"/>`;
+  else if (c.arms === 'spring') arm = `<path d="M64 146 l-12 6 l16 7 l-16 7 l16 7 l-12 6" stroke="${gold}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else arm = `<path d="M64 146 q-22 6 -16 24 q5 14 -10 24" stroke="${gold}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="38" cy="194" r="6" fill="${gold}" ${st}/>`;
+  const arms = `<g>${arm}</g><g transform="translate(200 0) scale(-1 1)">${arm}</g>`;
+  const wheel = x => `<g class="wheel"><circle cx="${x}" cy="226" r="17" fill="#2a2f6e" ${st}/><circle cx="${x}" cy="226" r="7" fill="${gold}"/><line x1="${x}" y1="213" x2="${x}" y2="239" stroke="${dk}" stroke-width="2"/></g>`;
+  const acc = c.acc || 'none';
+  const A = {
+    crown: `<path d="M62 46 L68 22 L84 38 L100 16 L116 38 L132 22 L138 46 Z" fill="${gold}" ${st}/><circle cx="100" cy="31" r="4" fill="#ff6fa8"/>`,
+    phones: `<path d="M52 84 Q52 30 100 30 Q148 30 148 84" stroke="#ff6fa8" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="42" y="72" width="14" height="28" rx="6" fill="#ff6fa8" ${st}/><rect x="144" y="72" width="14" height="28" rx="6" fill="#ff6fa8" ${st}/>`,
+    shades: `<rect x="68" y="64" width="30" height="20" rx="7" fill="#05061a" stroke="${neon}" stroke-width="2"/><rect x="102" y="64" width="30" height="20" rx="7" fill="#05061a" stroke="${neon}" stroke-width="2"/><rect x="96" y="70" width="8" height="4" fill="#05061a"/>`,
+    bow: `<path d="M100 126 L78 114 L78 138 Z M100 126 L122 114 L122 138 Z" fill="#ff6fa8" ${st}/><circle cx="100" cy="126" r="5" fill="${gold}" ${st}/>`
+  };
+  const wingsBack = acc === 'wings' ? `<g opacity=".92"><path d="M62 140 Q6 104 12 176 Q38 164 62 176 Z" fill="${neon}" ${st}/><path d="M138 140 Q194 104 188 176 Q162 164 138 176 Z" fill="${neon}" ${st}/></g>` : '';
+  const capeBack = acc === 'cape' ? `<path d="M62 130 L28 222 Q100 248 172 222 L138 130 Z" fill="#c0392b" ${st}/>` : '';
+  return `<svg class="robot" viewBox="0 0 200 255" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="روبوت">
+    <ellipse cx="100" cy="248" rx="52" ry="6" fill="rgba(0,0,0,.35)"/>${wingsBack}${capeBack}${arms}${body}${chest}
+    <rect x="92" y="116" width="16" height="12" fill="${dk}"/>${head}${screen}${eyes}${mouth}${antenna}${A[acc] || ''}${wheel(80)}${wheel(120)}</svg>`;
+}
+
+/* ---------- 6) واجهة عامة: روبو، توست، مودال، تأثيرات ---------- */
+let moodTimer = null, bubbleTimer = null;
+function setMood(m) {
+  $('#guideBot').innerHTML = robotSVG(MASCOT, m);
+  $('#mapRobotSvg').innerHTML = robotSVG(MASCOT, m);
+}
+function say(text, mood = 'happy') {
+  $('#bubbleText').textContent = text;
+  $('#mapSay').textContent = '🤖 ' + text;
+  const b = $('#bubble'); b.classList.remove('pop', 'faded'); void b.offsetWidth; b.classList.add('pop');
+  setMood(mood);
+  clearTimeout(moodTimer); clearTimeout(bubbleTimer);
+  if (mood !== 'happy') moodTimer = setTimeout(() => setMood('happy'), 2600);
+  bubbleTimer = setTimeout(() => b.classList.add('faded'), 9000);
+}
+let toastTimer = null;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+let MV = {};   // قيم الحقول في آخر مودال
+function openModal(html, btns = [], opts = {}) {
+  return new Promise(res => {
+    const m = $('#modal'), box = $('#modalBox');
+    box.innerHTML = html + `<div class="modal-btns">${btns.map((b, i) => `<button class="btn ${b.cls || ''}" data-i="${i}">${b.t}</button>`).join('')}</div>`;
+    m.classList.add('open');
+    const close = i => {
+      MV = {}; $$('input', box).forEach(x => { MV[x.id] = x.value; });
+      m.classList.remove('open'); box.innerHTML = ''; m.onclick = null; res(i);
+    };
+    $$('.modal-btns .btn', box).forEach(b => { b.onclick = () => { sfx.click(); close(+b.dataset.i); }; });
+    m.onclick = opts.dismiss ? (e => { if (e.target === m) close(-1); }) : null;
+  });
+}
+function floatText(text, el) {
+  const f = document.createElement('div'); f.className = 'float'; f.textContent = text;
+  let x = innerWidth / 2, y = innerHeight * .35;
+  if (el && el.getBoundingClientRect) { const r = el.getBoundingClientRect(); if (r.width || r.height) { x = r.left + r.width / 2; y = r.top + r.height / 2; } }
+  f.style.left = x + 'px'; f.style.top = y + 'px'; document.body.appendChild(f);
+  setTimeout(() => f.remove(), 1250);
+}
+function confetti(n = 60) {
+  const cols = ['#ffc83d', '#5cf2ff', '#8a5cff', '#38e08c', '#ff6fa8'];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'); s.className = 'cf';
+    s.style.cssText = `left:${Math.random() * 100}vw;background:${cols[i % 5]};animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random() * .6}s`;
+    document.body.appendChild(s); setTimeout(() => s.remove(), 5500);
+  }
+}
+function show(id) {
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + id));
+  document.body.dataset.screen = id;
+  $$('.secret').forEach(x => x.remove());
+  try { window.scrollTo(0, 0); } catch (e) { /* غير مدعوم */ }
+}
+async function gate(cb) {      // انتقال: البوابات تقفل ← تغيير الشاشة ← تفتح
+  const d = $('#doors'); d.classList.add('closed'); sfx.door();
+  await sleep(620); await cb(); await sleep(180);
+  d.classList.remove('closed'); await sleep(520);
+}
+
+/* نقاط / طاقة / مهام / شارات */
+function updateHUD() {
+  $('#hName').textContent = '👤 ' + S.name;
+  const rk = rankName(); $('#hRank').textContent = rk;
+  if (S.rank && S.rank !== rk) { toast('🎖️ ترقية! بقيت: ' + rk); sfx.win(); }
+  S.rank = rk;
+  $('#streakChip').hidden = S.streak < 2; $('#stk').textContent = S.streak;
+  $('#pts').textContent = S.points;
+  const e = Math.round(S.energy);
+  $('#eBar').style.width = e + '%'; $('#eTxt').textContent = e + '%';
+  const p = pct(); $('#pBar').style.width = p + '%'; $('#pTxt').textContent = p + '%';
+  $('#bagN').textContent = S.bag.length;
+  saveRecord();
+}
+function addPoints(n, el) { S.points += n; floatText('+' + n + ' ⭐', el); updateHUD(); }
+function changeEnergy(d) {
+  const prev = S.energy;
+  S.energy = Math.max(0, Math.min(100, S.energy + d));
+  updateHUD();
+  if (prev < 100 && S.energy >= 100) powerUp();
+}
+function powerUp() {
+  sfx.power(); award('expert');
+  const p = $('#power'); p.classList.remove('show'); void p.offsetWidth; p.classList.add('show');
+  say('الطاقة وصلت 100%! أنا قوي دلوقتي 💪⚡', 'wow');
+}
+function miss(stage) { S.mistakes[stage]++; S.streak = 0; changeEnergy(-5); sfx.bad(); }
+function award(id) {
+  if (S.badges.includes(id)) return;
+  S.badges.push(id); const b = BADGES[id];
+  const el = document.createElement('div'); el.className = 'badge-pop'; el.textContent = `🏅 شارة جديدة: ${b.e} ${b.n}`;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 3300);
+  sfx.win(); updateHUD();
+}
+function collectItem(key) {
+  if (!S.bag.includes(key)) S.bag.push(key);
+  toast(`🎒 دخل الحقيبة: ${ITEMS[key].e} ${ITEMS[key].n}`); updateHUD();
+}
+function setMission(t) { $('#missionTitle').textContent = t; }
+function setSteps(labels, active) {
+  $('#stepDots').innerHTML = labels.map((l, i) => `<span class="dot ${i < active ? 'done' : i === active ? 'on' : ''}">${i < active ? '✓ ' : ''}${l}</span>`).join('');
+}
+function placeSecret(k) {   // قطعة سرية مخفية في كل مرحلة
+  if (S.secrets[k]) return;
+  const st = $('#s-stage'), b = document.createElement('button');
+  b.className = 'secret'; b.textContent = '✦'; b.setAttribute('aria-label', 'قطعة غامضة');
+  b.style.top = (14 + Math.random() * 62) + '%'; b.style.left = (4 + Math.random() * 86) + '%';
+  b.onclick = () => {
+    S.secrets[k] = true; b.remove(); sfx.ok();
+    const n = S.secrets.filter(Boolean).length;
+    toast(`🔎 وجدت قطعة غامضة! (${n}/3)`); addPoints(10, b);
+    if (n === 3) { award('hunter'); say('لقيت القطع الثلاثة! الغرفة السرية اتفتحت 🔐', 'wow'); }
+    else say(`قطعة غامضة! لسه ${3 - n} في المراحل الجاية 🔎`, 'wow');
+  };
+  st.appendChild(b);
+}
+function intro(host, emoji, title, text, btn) {
+  return new Promise(res => {
+    host.innerHTML = `<div class="intro card center fade-in"><div class="bigemoji">${emoji}</div><h2>${title}</h2><p>${text}</p><button class="btn gold big" id="introGo">${btn}</button></div>`;
+    $('#introGo').onclick = () => { sfx.click(); res(); };
+  });
+}
+
+/* سؤال واحد (اختيار من متعدد) — يرجع عدد الأخطاء */
+function askOne(host, q, idx, total, stage, pts) {
+  return new Promise(res => {
+    let tries = 0, done = false;
+    const opts = shuffle(q.o.map((t, k) => ({ t, k })));
+    host.innerHTML = `<div class="qcard card fade-in"><div class="qmeta">سؤال ${idx + 1} من ${total}</div><h2 class="qtext">${esc(q.q)}</h2>
+      <div class="opts">${opts.map(o => `<button class="opt" data-k="${o.k}">${esc(o.t)}</button>`).join('')}</div>
+      <div class="qactions"><button class="btn ghost" id="hintBtn">💡 تلميح من روبو</button> <button class="btn ghost" id="sayBtn">🔈 اسمع السؤال</button></div></div>`;
+    $('#hintBtn').onclick = () => { S.hints++; sfx.click(); say(q.hint, 'think'); };
+    const sb = $('#sayBtn'); if (!SPEECH) sb.hidden = true; else sb.onclick = () => { sfx.click(); speak(q.q + '. ' + opts.map(o => o.t).join('. أو ')); };
+    $$('.opt', host).forEach(b => {
+      b.onclick = async () => {
+        if (done || b.disabled) return;
+        if (+b.dataset.k === 0) {
+          done = true; b.classList.add('good'); sfx.ok();
+          addPoints(tries === 0 ? pts[0] : pts[1], b); if (tries === 0) hit(null); changeEnergy(10);
+          say(q.say || 'إجابة صحيحة! 🎉', 'happy');
+          $$('.opt', host).forEach(x => { x.disabled = true; });
+          await sleep(1300); res(tries);
+        } else {
+          tries++; b.disabled = true; b.classList.add('bad'); miss(stage);
+          say('مش دي! جرّب تاني، أو اضغط على التلميح 💡', 'sad');
+        }
+      };
+    });
+  });
+}
+async function quizSet(host, list, stage, pts, onItem) {
+  let total = 0;
+  for (let i = 0; i < list.length; i++) {
+    total += await askOne(host, list[i], i, list.length, stage, pts);
+    if (onItem) onItem(list[i]);
+    S.tasks++; updateHUD();
+  }
+  return total;
+}
+
+/* حقيبة وشارات */
+function openBag() {
+  const items = Object.keys(ITEMS).filter(k => S.bag.includes(k));
+  openModal(`<h2>🎒 حقيبة روبو</h2><p class="muted">الخامات اللي جمعتها أثناء المغامرة:</p>${items.length ? `<div class="bag-grid">${items.map(k => `<div class="bag-it"><span>${ITEMS[k].e}</span>${ITEMS[k].n}</div>`).join('')}</div>` : '<p>الحقيبة فاضية لسه… جاوب على الأسئلة عشان تجمع خامات!</p>'}`, [{ t: 'تمام', cls: 'gold' }], { dismiss: true });
+}
+function badgeGrid() {
+  return Object.entries(BADGES).map(([id, b]) => {
+    const got = S.badges.includes(id);
+    return `<div class="bdg ${got ? 'got' : ''}"><span class="be">${got || !b.secret ? b.e : '❓'}</span><b>${got || !b.secret ? b.n : 'شارة سرّية'}</b><br><small>${got || !b.secret ? b.d : 'اكتشفها بنفسك!'}</small></div>`;
+  }).join('');
+}
+function openBadges() {
+  openModal(`<h2>🏅 شاراتك</h2><div class="badge-row">${badgeGrid()}</div><p class="center muted">🔎 القطع السرية: ${S.secrets.filter(Boolean).length}/3</p>`, [{ t: 'تمام', cls: 'gold' }], { dismiss: true });
+}
+
+
+/* ---------- 6.5) إضافات v2: كومبو، نجوم، صوت، رتب، شهادة ---------- */
+const SPEECH = 'speechSynthesis' in window;
+function speak(t) {
+  try { if (!SPEECH) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ar-SA'; u.rate = .9; speechSynthesis.speak(u); } catch (e) { /* اختياري */ }
+}
+function starsHTML(n) { return '★'.repeat(n) + '<span class="off">★</span>'.repeat(3 - n); }
+function rankName() { const p = pct(); return p >= 100 ? '🏆 مهندس متحف الروبوت' : p >= 60 ? '🔧 مهندس صغير' : p >= 30 ? '🛠️ فني ماهر' : '🎓 متدرب صغير'; }
+function tierOf() {
+  const m = S.mistakes.reduce((a, b) => a + b, 0);
+  return m <= 2 ? { e: '🥇', n: 'شارة ذهبية' } : m <= 6 ? { e: '🥈', n: 'شارة فضية' } : { e: '🥉', n: 'شارة برونزية' };
+}
+function hit(el) {   // إجابة صحيحة متتالية = كومبو
+  S.streak++; S.bestStreak = Math.max(S.bestStreak, S.streak);
+  if (S.streak >= 2) { const b = Math.min(S.streak - 1, 5) * 2; S.points += b; floatText('🔥 x' + S.streak + '  +' + b, el); }
+  if (S.streak >= 5) award('combo');
+  updateHUD();
+}
+function galleryBlock() {
+  const rows = loadAll().filter(r => r.design && r.id !== S.id).sort((a, b) => (b.points || 0) - (a.points || 0)).slice(0, 6);
+  if (!rows.length) return '';
+  const safe = d => ({ ...d, color: /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : '#6c8cff' });
+  return `<h3>🖼️ معرض الطلاب</h3><div class="gal">${rows.map(r => `<figure><div class="gbot">${robotSVG(safe(r.design), 'happy')}</div><figcaption>${esc(r.design.name || 'ROBO')}<br><small>${esc(r.name)}</small></figcaption></figure>`).join('')}</div>`;
+}
+function boardHTML() {
+  const rows = loadAll().filter(r => r.finished).sort((a, b) => b.points - a.points).slice(0, 5);
+  if (!rows.length) return '<p class="muted">لسه مفيش أبطال… إنت الأول!</p>';
+  return `<table class="t">${rows.map((r, i) => `<tr class="${r.id === S.id ? 'me' : ''}"><td>${['🥇', '🥈', '🥉', '4️⃣', '5️⃣'][i]}</td><td>${esc(r.name)}</td><td>⭐ ${r.points}</td></tr>`).join('')}</table>`;
+}
+async function downloadCert() {
+  try { await document.fonts.load('900 40px Cairo'); } catch (e) { /* اختياري */ }
+  const W = 1200, H = 850, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d'), F = 'Cairo, Tahoma, Arial, sans-serif', CX = 700;
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#070b26'); g.addColorStop(1, '#2a1470'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#ffc83d'; x.lineWidth = 10; x.strokeRect(30, 30, W - 60, H - 60);
+  x.strokeStyle = '#5cf2ff'; x.lineWidth = 3; x.strokeRect(48, 48, W - 96, H - 96);
+  x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const T = (t, y, size, color, w = 700) => { x.font = `${w} ${size}px ${F}`; x.fillStyle = color; x.fillText(t, CX, y); };
+  const tier = tierOf(), stars = S.stars.reduce((a, b) => a + b, 0), rn = S.design ? S.design.name : 'ROBO';
+  T('🏆 شهادة اعتماد 🏆', 140, 64, '#ffc83d', 900);
+  T('تشهد لعبة «متحف الروبوت» بأن الطالب', 235, 38, '#a9b4e8');
+  T(S.name, 335, 92, '#5cf2ff', 900);
+  T('أنهى مغامرة «من الخُردة إلى عمل فني» بنجاح', 440, 38, '#eaf0ff');
+  T('وتم اعتماده رسميًا كـ مهندس متحف الروبوت 🤖', 505, 42, '#ffc83d', 900);
+  T(`النقاط: ${S.points}   •   النجوم: ${stars}/9   •   ${tier.n}`, 600, 38, '#eaf0ff');
+  T(`${rn} — تصميم الطالب: ${S.name}`, 690, 36, '#ff9fd0', 900);
+  T(new Date().toLocaleDateString('ar-EG'), 770, 30, '#a9b4e8');
+  try {
+    const svg = robotSVG(S.design || MASCOT, 'happy').replace('<svg ', '<svg width="200" height="255" ');
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    const img = new Image(); await new Promise(r => { img.onload = r; img.onerror = r; img.src = url; });
+    x.drawImage(img, 90, 330, 200, 255); URL.revokeObjectURL(url);
+  } catch (e) { /* نكمل بدون صورة الروبوت */ }
+  cv.toBlob(b => {
+    if (!b) { toast('تعذّر إنشاء الشهادة'); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'شهادة-' + S.name + '.png';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast('📥 تم تحميل الشهادة');
+  }, 'image/png');
+}
+
+/* ---------- 8.5) لعبة حزام الفرز (مرحلة 1) ---------- */
+function sortGame(host) {
+  return new Promise(res => {
+    const queue = shuffle(SORT), total = queue.length, DUR = 8500;
+    let cur = null, raf = 0, t0 = 0, mistakes = 0, locked = false, done = 0;
+    host.innerHTML = `<div class="sorter card fade-in"><div class="sort-top"><span>🗂️ حزام الفرز</span><span id="sCount">0/${total}</span></div>
+      <p class="muted center">الخامات بتعدّي على الحزام — اضغط على الصندوق المناسب قبل ما تختفي!</p>
+      <div class="belt" id="belt"></div>
+      <div class="bins">${Object.entries(SORT_BINS).map(([k, v]) => `<button class="bin" data-bin="${k}"><span class="be">${v[0]}</span>${v[1]}</button>`).join('')}</div></div>`;
+    const belt = $('#belt');
+    function next() {
+      if (!queue.length) return finish();
+      cur = queue.shift(); locked = false;
+      const el = document.createElement('div'); el.className = 'belt-item'; el.dataset.bin = cur.b;
+      el.innerHTML = `<span class="pe">${cur.e}</span>${cur.n}`; belt.innerHTML = ''; belt.appendChild(el); cur.el = el;
+      t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
+    }
+    function step(now) {
+      if (!cur || !belt.isConnected) return;
+      const p = (now - t0) / DUR;
+      cur.el.style.left = (-130 + p * (belt.clientWidth + 140)) + 'px';
+      if (p >= 1) return missed();
+      raf = requestAnimationFrame(step);
+    }
+    function missed() {
+      locked = true; cancelAnimationFrame(raf); miss(0); mistakes++; queue.push(cur);
+      say('الخامة عدّت! ركّز أكتر ⏱️', 'sad'); toast('⏱️ فاتتك ' + cur.n); setTimeout(next, 700);
+    }
+    $$('.bin', host).forEach(b => {
+      b.onclick = () => {
+        if (!cur || locked) return;
+        if (b.dataset.bin === cur.b) {
+          locked = true; cancelAnimationFrame(raf); b.classList.add('flash-ok'); sfx.ok();
+          addPoints(8, b); hit(null); changeEnergy(4); done++; $('#sCount').textContent = done + '/' + total;
+          say(cur.n + ' راحت صندوقها الصح ✅');
+          setTimeout(() => { b.classList.remove('flash-ok'); next(); }, 450);
+        } else {
+          b.classList.remove('flash-bad'); void b.offsetWidth; b.classList.add('flash-bad'); miss(0); mistakes++;
+          say('مش هنا! ' + cur.n + ' بتتحط في صندوق تاني. فكّر في خامتها 🤔', 'sad');
+        }
+      };
+    });
+    function finish() {
+      cancelAnimationFrame(raf); cur = null;
+      addPoints(20); S.tasks++; updateHUD(); sfx.win();
+      if (mistakes === 0) award('sorter');
+      host.innerHTML = `<div class="card center fade-in"><div class="bigemoji">🗂️</div><h2>${mistakes === 0 ? 'فرز مثالي!' : 'خلّصت الفرز!'}</h2><p>فرزت ${total} خامات في 3 صناديق: بلاستيك وورق ومعادن. الفرز الصح أول خطوة في إعادة التدوير ♻️</p><button class="btn gold big" id="sortGo">كمّل ➜</button></div>`;
+      say('فرز رائع! دلوقتي تحدي الوقت ⏱️', 'wow'); $('#sortGo').onclick = () => { sfx.click(); res(); };
+    }
+    next();
+  });
+}
+
+/* ---------- 9.5) معايرة روبو: لعبة ذاكرة (مرحلة 2) ---------- */
+function calibrate(host) {
+  return new Promise(res => {
+    const P = [['🧴', '#3ea6ff'], ['📦', '#ffc83d'], ['🔵', '#8a5cff'], ['🥫', '#38e08c']], LEN = [3, 4, 5];
+    let round = 0, seq = [], pos = 0, accept = false, bad = 0, token = 0;
+    host.innerHTML = `<div class="card center fade-in"><h2>🎛️ معايرة روبو</h2><p class="muted">روبو هيشغّل الخامات بترتيب معيّن — ركّز وكرّر نفس الترتيب بالظبط!</p>
+      <div class="dots" style="justify-content:center"><span class="dot on" id="rd">الجولة 1/3</span></div>
+      <div class="pads" id="pads" data-seq="">${P.map((p, i) => `<button class="pad" data-p="${i}" style="--pc:${p[1]}" disabled>${p[0]}</button>`).join('')}</div>
+      <div class="tc-msg" id="pMsg"></div><div class="tc-actions"><button class="btn ghost" id="replay" disabled>👁️ شاهد تاني</button></div></div>`;
+    const pads = $('#pads'), msg = $('#pMsg');
+    const setPads = on => $$('.pad', pads).forEach(p => { p.disabled = !on; });
+    async function play() {
+      const my = ++token; accept = false; pos = 0; setPads(false); $('#replay').disabled = true; pads.classList.remove('ready');
+      msg.textContent = '👀 شاهد الترتيب…'; await sleep(600);
+      for (const k of seq) {
+        if (my !== token || !pads.isConnected) return;
+        const el = $(`.pad[data-p="${k}"]`, pads); el.classList.add('lit'); tone(300 + k * 120, .25, 'sine', .06);
+        await sleep(520); el.classList.remove('lit'); await sleep(220);
+      }
+      if (my !== token) return;
+      accept = true; setPads(true); pads.classList.add('ready'); $('#replay').disabled = false; msg.textContent = '🎯 دورك! كرّر الترتيب';
+    }
+    function newRound() {
+      seq = Array.from({ length: LEN[round] }, () => Math.floor(Math.random() * 4)); pads.dataset.seq = seq.join('');
+      $('#rd').textContent = `الجولة ${round + 1}/3`; play();
+    }
+    pads.onclick = async e => {
+      const b = e.target.closest('.pad'); if (!b || !accept) return;
+      const k = +b.dataset.p; b.classList.add('lit'); tone(300 + k * 120, .2); setTimeout(() => b.classList.remove('lit'), 250);
+      if (k !== seq[pos]) {
+        accept = false; bad++; miss(1); say('اتلخبط الترتيب! شاهد تاني وركّز 👀', 'sad'); msg.textContent = '❌ غلط — هنعيد العرض'; await sleep(900); play(); return;
+      }
+      pos++;
+      if (pos === seq.length) {
+        accept = false; setPads(false); sfx.ok(); addPoints(15, b); hit(null); changeEnergy(6); round++;
+        if (round === LEN.length) return finish();
+        msg.textContent = '✅ تمام! الجولة الجاية أصعب'; say('معايرة ممتازة! كمان واحدة أصعب 🎛️', 'wow'); await sleep(1100); newRound();
+      }
+    };
+    $('#replay').onclick = () => { if (accept) { sfx.click(); play(); } };
+    async function finish() {
+      token++; S.tasks++; updateHUD(); if (bad === 0) award('memory');
+      msg.textContent = '🎉 المعايرة اكتملت!'; say('المعايرة تمت! أنا جاهز للتشغيل 🤖', 'wow'); sfx.win(); await sleep(1200); res();
+    }
+    newRound();
+  });
+}
+
+/* ---------- 7) الخريطة ---------- */
+function renderMap(animate) {
+  const path = $('#path'); let h = '';
+  NODES.forEach((n, i) => {
+    const st = i < S.unlocked ? 'done' : i === S.unlocked ? 'current' : 'locked';
+    h += `<button class="node ${st}" data-i="${i}" aria-label="${n.t}"><span class="orb">${st === 'locked' ? '🔒' : n.e}</span>${st === 'done' ? '<span class="tick">✓</span>' : ''}<span class="nm">${n.t}</span><span class="ms">${n.m}</span>${st === 'done' && S.stars[i] ? `<span class="starline">${starsHTML(S.stars[i])}</span>` : ''}</button>`;
+    if (i < 3) h += `<span class="link ${i < S.unlocked ? 'on' : ''}"></span>`;
+  });
+  path.innerHTML = h;
+  $$('.node', path).forEach(b => { b.onclick = () => onNode(+b.dataset.i); });
+  $('#map').style.setProperty('--dark', [.6, .42, .24, .04][S.unlocked]);   // المتحف بيتنوّر كل ما الطالب يتقدم
+  $('#minis').innerHTML = Array.from({ length: S.unlocked * 2 }, (_, k) => `<span class="mini" style="animation-duration:${10 + k * 3}s;animation-delay:-${k * 2.5}s">${['🤖', '🦾', '🛸'][k % 3]}</span>`).join('');
+  ['d1', 'd2', 'd3'].forEach((c, k) => $('.' + c).classList.toggle('on', S.unlocked > k));
+  const go = $('#goBtn');
+  go.textContent = S.unlocked === 3 ? '🏆 ادخل قاعة الأبطال' : `▶ ابدأ ${NODES[S.unlocked].m}: ${NODES[S.unlocked].t}`;
+  go.onclick = () => onNode(S.unlocked);
+  placeToken(animate ? S.lastNode : S.unlocked, false);
+  if (animate && S.lastNode !== S.unlocked) setTimeout(() => placeToken(S.unlocked, true), 150);
+  S.lastNode = S.unlocked;
+}
+function placeToken(i, walk) {
+  const map = $('#map'), orb = $$('.node .orb', map)[i], t = $('#mapRobo');
+  if (!orb) return;
+  const mr = map.getBoundingClientRect(), nr = orb.getBoundingClientRect();
+  const tw = t.offsetWidth || 92, th = t.offsetHeight || 112;
+  t.style.left = (nr.left - mr.left + nr.width / 2 - tw / 2) + 'px';
+  t.style.top = (nr.top - mr.top - th + 14) + 'px';
+  if (walk) { t.classList.add('walking'); sfx.click(); setTimeout(() => t.classList.remove('walking'), 1400); }
+}
+function onNode(i) {
+  if (S.busy) return;
+  if (i > S.unlocked) { sfx.bad(); const n = $$('.node')[i]; if (n) { n.classList.remove('shake'); n.style.animation = 'shake .4s'; setTimeout(() => { n.style.animation = ''; }, 450); } say('المكان ده لسه مقفول 🔒 خلّص اللي قبله الأول!', 'think'); return; }
+  if (i < S.unlocked) { say('إنت خلّصت المهمة دي خلاص ✅ كمّل للمهمة الجديدة!'); return; }
+  if (i === 3) return enterHall();
+  runStage(i);
+}
+async function runStage(i) {
+  if (S.busy) return; S.busy = true;
+  try {
+    await gate(() => { show('stage'); $('#stageBody').innerHTML = ''; $('#stepDots').innerHTML = ''; });
+    await [stage1, stage2, stage3][i]();
+  } finally { S.busy = false; }
+}
+async function completeStage(i, info) {
+  S.stageDone[i] = true; S.unlocked = Math.max(S.unlocked, i + 1);
+  if (S.mistakes[i] === 0) award('clean');
+  const mm = S.mistakes[i]; S.stars[i] = mm === 0 ? 3 : mm <= 3 ? 2 : 1;
+  S.points += S.stars[i] * 10;
+  if (S.stars.reduce((a, b) => a + b, 0) >= 7) award('starcol');
+  sfx.win(); confetti(40); updateHUD(); saveProgress();
+  say(info.say, 'wow');
+  await openModal(`<div class="center"><div class="bigemoji">🎉</div><h2>${info.title}</h2><p>${info.text}</p><p class="gain">${info.extra}</p><p class="starline" style="font-size:2rem">${starsHTML(S.stars[i])}</p><p class="gain">+${S.stars[i] * 10} نقطة نجوم</p></div>`, [{ t: 'ارجع لخريطة المتحف 🗺️', cls: 'gold' }]);
+  await gate(() => { show('map'); renderMap(true); say(info.mapSay); });
+}
+
+/* ---------- 8) المرحلة 1: اكتشاف الخامات ---------- */
+async function stage1() {
+  const host = $('#stageBody');
+  setMission('المهمة 01 — اكتشف الخامات ♻️'); setSteps(['اكتشف الخامات', 'حزام الفرز', 'تحدي الوقت'], 0);
+  placeSecret(0);
+  say('أنا روبو! عشان نشغّل المتحف لازم نجمع خامات من الخُردة. وفيه قطعة سرية مستخبية هنا… ركّز 👀');
+  await intro(host, '🚪', 'بوابة الخامات', 'وصلنا بوابة الخامات! جاوب على الأسئلة عشان تفتح البوابة وتجمع خامات في حقيبتك 🎒', 'افتح البوابة');
+  const wrong = await quizSet(host, Q1, 0, [10, 5], q => collectItem(q.item));
+  if (wrong === 0) award('brain');
+  setSteps(['اكتشف الخامات', 'حزام الفرز', 'تحدي الوقت'], 1);
+  say('الخامات وصلت على الحزام! صنّفها في الصندوق الصح 🗂️', 'wow');
+  await sortGame(host);
+  setSteps(['اكتشف الخامات', 'حزام الفرز', 'تحدي الوقت'], 2);
+  say('جاهز لتحدي الوقت؟ ⏱️ اختار الخامات الآمنة بسرعة!', 'wow');
+  await intro(host, '⏱️', 'تحدي الوقت', 'عندك <b>45 ثانية</b> تختار <b>5 خامات مناسبة وآمنة</b> لصناعة الروبوت. خد بالك: فيه خامات خطر! ⚠️', 'ابدأ العدّاد!');
+  await timeChallenge(host);
+  S.tasks++; updateHUD();
+  award('recycle');
+  await completeStage(0, {
+    title: 'فتحنا بوابة الخامات!', text: 'جمعت الخامات وعرفت إزاي نختار الآمن منها. الأنوار بدأت تشتغل في المتحف ✨',
+    extra: '🎒 الحقيبة جاهزة للمرحلة الجاية', say: 'برافو يا ' + S.name + '! البوابة اتفتحت ✨',
+    mapSay: 'الأنوار اشتغلت! يلا بينا على ورشة التصنيع 🔧'
+  });
+}
+function timeChallenge(host) {
+  return new Promise(res => {
+    const cards = shuffle(TC), sel = new Set();
+    let left = 45, end = 0, running = false, tid = null;
+    host.innerHTML = `<div class="card fade-in"><div class="tc-top"><div class="timer" id="tcTimer">45</div><div class="tc-bar"><i id="tcBar"></i></div><b id="tcCount">0/5</b></div>
+      <div class="grid" id="tcGrid">${cards.map(c => `<button class="mat" data-id="${c.id}"><span class="me">${c.e}</span>${c.n}</button>`).join('')}</div>
+      <div class="tc-msg" id="tcMsg">اضغط على الخامات اللي تنفع (5 بالضبط) ثم اضغط تأكيد</div>
+      <div class="tc-actions"><button class="btn gold" id="tcOk" disabled>تأكيد ✅</button><button class="btn ghost" id="tcRetry" hidden>حاول تاني 🔁</button></div></div>`;
+    const grid = $('#tcGrid');
+    const upd = () => { $('#tcCount').textContent = sel.size + '/5'; $('#tcOk').disabled = !(running && sel.size === 5); };
+    const stop = () => { clearInterval(tid); running = false; upd(); };
+    function tick() {
+      left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      $('#tcTimer').textContent = left; $('#tcBar').style.width = (left / 45 * 100) + '%';
+      $('#tcTimer').classList.toggle('low', left <= 10);
+      if (left <= 0) evaluate(true);
+    }
+    function start() {
+      sel.clear(); $$('.mat', grid).forEach(b => b.classList.remove('sel', 'wrong', 'right'));
+      $('#tcMsg').textContent = 'اختار 5 خامات آمنة ⏱️'; $('#tcRetry').hidden = true;
+      end = Date.now() + 45000; running = true; clearInterval(tid); tid = setInterval(tick, 200); tick(); upd();
+    }
+    function fail(msg, mood) { $('#tcMsg').textContent = msg; $('#tcRetry').hidden = false; say(msg, mood); }
+    async function evaluate(timeout) {
+      if (!running) return;
+      stop();
+      const chosen = [...sel], bad = chosen.filter(id => !TCBY[id].ok);
+      if (timeout && chosen.length < 5) { miss(0); fail('⏰ الوقت خلص! اختار بسرعة أكتر المرة الجاية.', 'sad'); return; }
+      if (bad.length) {
+        bad.forEach(id => $(`.mat[data-id="${id}"]`, grid).classList.add('wrong'));
+        miss(0); fail('⚠️ ' + TCBY[bad[0]].why, 'sad'); return;
+      }
+      chosen.forEach(id => $(`.mat[data-id="${id}"]`, grid).classList.add('right'));
+      sfx.ok(); changeEnergy(10); addPoints(30 + left, $('#tcOk'));
+      collectItem('deco');
+      if (left >= 20) award('lightning');
+      $('#tcMsg').textContent = `🎉 ممتاز! خلّصت بسرعة وفضل ${left} ثانية`;
+      say('اختيارك كله آمن وممتاز! وكسبت قطع ديكور ✨', 'wow');
+      await sleep(1500); res();
+    }
+    grid.onclick = e => {
+      const b = e.target.closest('.mat'); if (!b || !running) return;
+      const id = b.dataset.id;
+      if (sel.has(id)) { sel.delete(id); b.classList.remove('sel'); }
+      else if (sel.size < 5) { sel.add(id); b.classList.add('sel'); sfx.click(); }
+      else toast('اخترت 5 بالفعل — شيل واحدة الأول');
+      upd();
+    };
+    $('#tcOk').onclick = () => evaluate(false);
+    $('#tcRetry').onclick = () => { sfx.click(); start(); };
+    start();
+  });
+}
+
+/* ---------- 9) المرحلة 2: مختبر التركيب + الإنقاذ ---------- */
+async function stage2() {
+  const host = $('#stageBody');
+  setMission('المهمة 02 — ابنِ روبو وأنقذه 🔧'); setSteps(['التركيب', 'المعايرة', 'وضع الإنقاذ'], 0);
+  placeSecret(1);
+  say('وصلنا ورشة التصنيع! هنركّب أجزاء الروبوت من الخامات اللي جمعناها 🔩');
+  await intro(host, '🔧', 'ورشة التصنيع', 'اسحب كل خامة من حقيبتك وحطها في مكانها المناسب. فكّر في شكل الخامة ووظيفة الجزء!', 'ادخل المختبر');
+  await assemble(host);
+  setSteps(['التركيب', 'المعايرة', 'وضع الإنقاذ'], 1);
+  say('قبل التشغيل لازم نعاير حواس روبو 🎛️', 'think');
+  await calibrate(host);
+  setSteps(['التركيب', 'المعايرة', 'وضع الإنقاذ'], 2);
+  await rescue(host);
+  award('engineer');
+  await completeStage(1, {
+    title: 'روبو اتركّب واتصلّح!', text: 'ركّبت روبو من الخُردة وأنقذته بالأدوات الآمنة. المصنع اشتغل والروبوتات الصغيرة ظهرت 🤖',
+    extra: '🔧 شارة مهندس صغير', say: 'أنت مهندس شاطر يا ' + S.name + '! 🔧',
+    mapSay: 'المصنع اشتغل! معرض الإبداع مستنينا 🎨'
+  });
+}
+function assemble(host) {
+  return new Promise(res => {
+    const attempts = {}; let placed = 0, sel = null, suppress = false, drag = null;
+    host.innerHTML = `<div class="lab card fade-in"><h2>🔩 مختبر التركيب</h2><p class="muted center">اسحب الخامة للمكان المناسب (أو اضغط على الخامة ثم على المكان).</p>
+      <div class="lab-grid"><div class="rig" id="rig">${PARTS.map(p => `<div class="slot" data-slot="${p.id}" style="grid-area:${p.id}" tabindex="0" role="button"><b>${p.n}</b><small>${p.hint}</small><span class="fill"></span></div>`).join('')}</div>
+      <div class="tray" id="tray">${shuffle(PARTS).map(p => `<button class="part" data-part="${p.id}"><span class="pe">${ITEMS[p.item].e}</span>${ITEMS[p.item].n}</button>`).join('')}</div></div></div>`;
+    const tray = $('#tray'), rig = $('#rig');
+    const partOf = id => PARTS.find(p => p.id === id);
+    function place(pid, sid) {
+      const card = $(`.part[data-part="${pid}"]`, tray), slot = $(`.slot[data-slot="${sid}"]`, rig);
+      if (!card || !slot || card.disabled || slot.classList.contains('filled')) return;
+      attempts[pid] = attempts[pid] || 0;
+      if (pid === sid) {
+        const p = partOf(pid);
+        slot.classList.add('filled', 'pop'); $('.fill', slot).textContent = ITEMS[p.item].e;
+        card.disabled = true; card.classList.add('used'); card.classList.remove('sel'); sel = null;
+        addPoints(attempts[pid] === 0 ? 10 : 5, slot); if (attempts[pid] === 0) hit(null); changeEnergy(8); S.tasks++; updateHUD(); sfx.ok();
+        say(p.say, 'happy'); placed++;
+        if (placed === PARTS.length) finish();
+      } else {
+        attempts[pid]++; miss(1);
+        card.classList.add('shake'); slot.classList.add('shake');
+        setTimeout(() => { card.classList.remove('shake'); slot.classList.remove('shake'); }, 450);
+        say(`${ITEMS[partOf(pid).item].n} مش مناسبة لـ${partOf(sid).n}. فكّر في شكلها ووظيفتها!`, 'sad');
+      }
+    }
+    async function finish() {
+      addPoints(20); await sleep(900);
+      host.innerHTML = `<div class="card center fade-in"><div class="alive alive-robo">${robotSVG(MASCOT, 'wow')}</div><h2>🎉 روبو اتركّب واشتغل!</h2><p>كل الأجزاء اتركّبت صح. شوف روبو بيتحرك!</p><button class="btn gold big" id="contBtn">كمّل ➜</button></div>`;
+      sfx.power(); say('أنا اشتغلت! شكراً يا مهندس! 🤖', 'wow');
+      $('#contBtn').onclick = () => { sfx.click(); res(); };
+    }
+    /* ضغط (اختيار ثم وضع) */
+    tray.addEventListener('click', e => {
+      if (suppress) return;
+      const c = e.target.closest('.part'); if (!c || c.disabled) return;
+      $$('.part', tray).forEach(x => x.classList.remove('sel'));
+      if (sel === c.dataset.part) { sel = null; return; }
+      sel = c.dataset.part; c.classList.add('sel'); sfx.click();
+      say('دلوقتي اضغط على المكان المناسب ليها 👆');
+    });
+    rig.addEventListener('click', e => {
+      const s = e.target.closest('.slot'); if (!s) return;
+      if (sel) place(sel, s.dataset.slot);
+      else say(`${partOf(s.dataset.slot).n}: محتاج خامة ${partOf(s.dataset.slot).hint}`, 'think');
+    });
+    /* سحب وإفلات (Pointer Events: ماوس + لمس) */
+    tray.addEventListener('pointerdown', e => {
+      const c = e.target.closest('.part'); if (!c || c.disabled) return;
+      drag = { c, sx: e.clientX, sy: e.clientY, moved: false, ghost: null };
+    });
+    const slotAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest('.slot') : null; };
+    window.addEventListener('pointermove', e => {
+      if (!drag) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 8) {
+        drag.moved = true; const g = document.createElement('div'); g.className = 'dgh';
+        g.innerHTML = drag.c.innerHTML; document.body.appendChild(g); drag.ghost = g; drag.c.classList.add('dragging');
+      }
+      if (drag.moved) {
+        drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+        $$('.slot', rig).forEach(s => s.classList.remove('over'));
+        const s = slotAt(e.clientX, e.clientY); if (s) s.classList.add('over');
+      }
+    });
+    const endDrag = (e, drop) => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      if (!d.moved) return;
+      d.ghost.remove(); d.c.classList.remove('dragging'); $$('.slot', rig).forEach(s => s.classList.remove('over'));
+      suppress = true; setTimeout(() => { suppress = false; }, 50);
+      if (drop) { const s = slotAt(e.clientX, e.clientY); if (s) place(d.c.dataset.part, s.dataset.slot); }
+    };
+    window.addEventListener('pointerup', e => endDrag(e, true));
+    window.addEventListener('pointercancel', e => endDrag(e, false));
+  });
+}
+function rescue(host) {
+  return new Promise(res => {
+    const sel = new Set();
+    S.energy = 10; updateHUD();
+    sfx.bad(); say('آآآه! الطاقة وقعت! ساعدني أتصلّح بالأدوات الآمنة 🙏', 'sad');
+    host.innerHTML = `<div class="card fade-in"><div class="alarm">⚠️ روبو فقد الطاقة!</div>
+      <div class="rescue-robo" id="rRobo">${robotSVG(MASCOT, 'sad')}</div>
+      <h2 class="qtext center">🚨 وضع الإنقاذ</h2><p class="center">اختار <b>3 أدوات آمنة</b> لإصلاح روبو (انتبه للأدوات الخطر!)</p>
+      <div class="grid" id="tGrid">${shuffle(TOOLS).map(t => `<button class="mat" data-id="${t.id}"><span class="me">${t.e}</span>${t.n}</button>`).join('')}</div>
+      <div class="tc-msg" id="rMsg"></div>
+      <div class="tc-actions"><button class="btn gold" id="rOk" disabled>أصلح روبو 🔧</button></div></div>`;
+    const grid = $('#tGrid');
+    const upd = () => { $('#rOk').disabled = sel.size !== 3; $('#rMsg').textContent = `اخترت ${sel.size}/3`; };
+    upd();
+    grid.onclick = e => {
+      const b = e.target.closest('.mat'); if (!b || b.disabled) return;
+      const id = b.dataset.id;
+      $$('.mat', grid).forEach(x => x.classList.remove('wrong'));
+      if (sel.has(id)) { sel.delete(id); b.classList.remove('sel'); }
+      else if (sel.size < 3) { sel.add(id); b.classList.add('sel'); sfx.click(); }
+      else toast('اخترت 3 بالفعل — شيل واحدة الأول');
+      upd();
+    };
+    $('#rOk').onclick = async () => {
+      const chosen = [...sel], bad = chosen.filter(id => !TOOLS.find(t => t.id === id).ok);
+      if (bad.length) {
+        bad.forEach(id => { const b = $(`.mat[data-id="${id}"]`, grid); b.classList.remove('sel'); b.classList.add('wrong'); sel.delete(id); });
+        miss(1); upd(); say('⚠️ ' + TOOLS.find(t => t.id === bad[0]).why, 'sad'); return;
+      }
+      $('#rOk').disabled = true; $$('.mat', grid).forEach(x => { x.disabled = true; });
+      chosen.forEach(id => $(`.mat[data-id="${id}"]`, grid).classList.add('right'));
+      sfx.ok(); changeEnergy(50); addPoints(30, $('#rOk')); S.tasks++; updateHUD();
+      $('#rRobo').classList.add('fixed', 'alive'); $('#rRobo').innerHTML = robotSVG(MASCOT, 'wow');
+      $('.alarm', host).textContent = '✅ تم إصلاح روبو!'; $('.alarm', host).style.animation = 'none';
+      say('اتصلّحت! الأدوات الآمنة أنقذتني 🚑💙', 'wow'); award('savior');
+      await sleep(1800); res();
+    };
+  });
+}
+
+/* ---------- 10) المرحلة 3: التحدي النهائي وعرض العمل الفني ---------- */
+async function stage3() {
+  const host = $('#stageBody');
+  setMission('المهمة 03 — أنقذ معرض الإبداع 🎨'); setSteps(['الأسئلة', 'صيد الخُردة', 'رتّب الخطوات', 'صمّم روبوتك', 'العرض'], 0);
+  placeSecret(2);
+  say('معرض الإبداع فاضي! لازم نعرض عمل فني. وآخر قطعة سرية هنا… 🔎');
+  await intro(host, '🎨', 'معرض الإبداع', 'التحدي الأخير! جاوب على أسئلة الفن، وبعدها صمّم روبوتك الخاص واعرضه في المتحف 🖼️', 'يلا نبدأ');
+  await quizSet(host, Q3, 2, [15, 8]);
+  setSteps(['الأسئلة', 'صيد الخُردة', 'رتّب الخطوات', 'صمّم روبوتك', 'العرض'], 1);
+  say('خامات المعرض وقعت من السقف! الحق الخامات الكويسة وابعد عن الخطر 🎯', 'wow');
+  await arcade(host);
+  setSteps(['الأسئلة', 'صيد الخُردة', 'رتّب الخطوات', 'صمّم روبوتك', 'العرض'], 2);
+  say('الفنان بيمشي بخطوات مرتبة… ساعدني أرتّبها 🧩', 'think');
+  await orderGame(host);
+  setSteps(['الأسئلة', 'صيد الخُردة', 'رتّب الخطوات', 'صمّم روبوتك', 'العرض'], 3);
+  say('دلوقتي دورك تبقى فنان! صمّم روبوتك 🎨', 'wow');
+  const design = await designer(host);
+  S.design = design; S.tasks++; addPoints(20); award('artist'); updateHUD();
+  await factory(host, design);
+  setSteps(['الأسئلة', 'صيد الخُردة', 'رتّب الخطوات', 'صمّم روبوتك', 'العرض'], 4);
+  await exhibit(host, design);
+  await completeStage(2, {
+    title: 'معرض الإبداع اشتغل!', text: 'عرضت روبوتك في المتحف وكل الزوار صفقوا لك 👏. فاضل خطوة واحدة: قاعة الأبطال!',
+    extra: '🎨 شارة فنان الخُردة', say: 'عملك الفني تحفة يا ' + S.name + '! 🖼️',
+    mapSay: 'قاعة الأبطال مفتوحة! ادخل واستلم شهادتك 🏆'
+  });
+}
+function arcade(host) {
+  return new Promise(res => {
+    const GOAL = 12, TIME = 35;
+    let got = 0, hurt = 0, running = false, end = 0, spawnT = null, tickT = null;
+    host.innerHTML = `<div class="card fade-in"><div class="tc-top"><div class="timer" id="aTimer">${TIME}</div><div class="tc-bar"><i id="aBar"></i></div><b id="aCount">0/${GOAL}</b></div>
+      <div class="arena" id="arena"><div class="arena-msg" id="aMsg">دوس على الخامات الكويسة قبل ما توقع! وابعد عن الخامات الخطر ⚠️</div></div>
+      <div class="tc-actions"><button class="btn gold big" id="aStart">ابدأ الصيد 🎯</button></div></div>`;
+    const arena = $('#arena');
+    const msg = t => { $('#aMsg').textContent = t; };
+    function spawn() {
+      const it = FALL[Math.random() < .62 ? Math.floor(Math.random() * 6) : 6 + Math.floor(Math.random() * 3)];
+      const b = document.createElement('button');
+      b.className = 'fall'; b.textContent = it.e; b.dataset.good = it.g; b.setAttribute('aria-label', 'خامة');
+      b.style.left = (4 + Math.random() * 82) + '%'; b.style.setProperty('--d', (3.6 + Math.random() * 1.6).toFixed(2) + 's');
+      b.addEventListener('animationend', () => { if (!b.classList.contains('caught')) b.remove(); });
+      arena.appendChild(b);
+    }
+    function grab(b) {
+      if (!running || !b || b.dataset.done) return;
+      b.dataset.done = '1'; b.style.top = getComputedStyle(b).top; b.classList.add('caught');
+      setTimeout(() => b.remove(), 320);
+      if (b.dataset.good === '1') {
+        got++; sfx.ok(); addPoints(5, b); changeEnergy(2); $('#aCount').textContent = got + '/' + GOAL;
+        if (got >= GOAL) finish();
+      } else {
+        hurt++; miss(2); arena.classList.remove('hurt'); void arena.offsetWidth; arena.classList.add('hurt');
+        msg('⚠️ دي خامة خطر! ما تلمسهاش'); say('أوعى! الخامات الخطر بنبعد عنها ⚠️', 'sad');
+      }
+    }
+    arena.addEventListener('pointerdown', e => grab(e.target.closest('.fall')));
+    arena.addEventListener('click', e => { if (e.detail === 0) grab(e.target.closest('.fall')); });   // لوحة المفاتيح
+    $$('.fall', arena).forEach(x => x.remove());
+    function stop() { running = false; clearInterval(spawnT); clearInterval(tickT); }
+    function tick() {
+      const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      $('#aTimer').textContent = left; $('#aBar').style.width = (left / TIME * 100) + '%'; $('#aTimer').classList.toggle('low', left <= 8);
+      if (left <= 0 && running) { stop(); $$('.fall', arena).forEach(x => x.remove()); msg(`⏰ الوقت خلص! جمعت ${got} من ${GOAL}`); say('قربت! جرّب تاني بسرعة أكتر 💪', 'sad'); $('#aStart').textContent = 'حاول تاني 🔁'; $('#aStart').hidden = false; }
+    }
+    async function finish() {
+      const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      stop(); $$('.fall', arena).forEach(x => x.remove());
+      sfx.win(); addPoints(20 + left, arena); changeEnergy(8); S.tasks++; updateHUD();
+      if (hurt === 0) award('catcher');
+      msg(`🎉 صيد ممتاز! فضل ${left} ثانية`); say('صيد رائع! الخامات الكويسة كلها معانا 🎯', 'wow');
+      await sleep(1400); res();
+    }
+    $('#aStart').onclick = () => {
+      sfx.click(); got = 0; hurt = 0; $('#aCount').textContent = '0/' + GOAL; $('#aStart').hidden = true; msg('الحق الخامات! 🎯');
+      $$('.fall', arena).forEach(x => x.remove());
+      end = Date.now() + TIME * 1000; running = true; clearInterval(spawnT); clearInterval(tickT);
+      spawn(); spawnT = setInterval(spawn, 650); tickT = setInterval(tick, 200); tick();
+    };
+  });
+}
+function orderGame(host) {
+  return new Promise(res => {
+    let next = 0, bad = 0;
+    host.innerHTML = `<div class="card fade-in"><h2 class="qtext center">🧩 رتّب خطوات الفنان</h2><p class="muted center">عشان الخُردة تبقى عمل فني لازم نمشي بترتيب! اضغط الخطوات من الأولى للأخيرة.</p>
+      <div class="ord-list">${shuffle(STEPS3.map((t, i) => ({ t, i }))).map(o => `<button class="opt ord" data-i="${o.i}"><span class="n">؟</span>${esc(o.t)}</button>`).join('')}</div>
+      <div class="tc-msg" id="oMsg">اختار الخطوة رقم 1</div></div>`;
+    $('.ord-list', host).onclick = async e => {
+      const b = e.target.closest('.ord'); if (!b || b.classList.contains('done')) return;
+      if (+b.dataset.i === next) {
+        b.classList.add('done'); b.querySelector('.n').textContent = next + 1; sfx.ok(); addPoints(8, b); hit(null); changeEnergy(4); next++;
+        if (next === STEPS3.length) {
+          S.tasks++; updateHUD(); $('#oMsg').textContent = '🎉 الترتيب مظبوط!';
+          say(bad === 0 ? 'ترتيب مثالي! كده بنعمل عمل فني محترم 🧩' : 'الترتيب مظبوط! التكرار بيعلّم 💪', 'wow'); await sleep(1100); res();
+        } else $('#oMsg').textContent = `برافو! دلوقتي اختار الخطوة رقم ${next + 1}`;
+      } else {
+        bad++; b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 450); miss(2);
+        say('لسه مش دي! فكّر: إيه اللي بنعمله الأول؟', 'sad');
+      }
+    };
+  });
+}
+function designer(host) {
+  return new Promise(res => {
+    const D = { head: 'square', body: 'box', eyes: 'round', arms: 'wire', color: '#6c8cff', acc: 'none' };
+    const OPT = {
+      head: [['square', 'مربع'], ['round', 'دائري'], ['tv', 'شاشة']],
+      body: [['box', 'صندوق'], ['round', 'دائري'], ['barrel', 'برميل']],
+      eyes: [['round', 'دائرية'], ['visor', 'نظارة'], ['dot', 'نقطتين']],
+      arms: [['wire', 'سلك'], ['claw', 'كماشة'], ['spring', 'سوستة']]
+    };
+    const LAB = { head: 'شكل الرأس', body: 'شكل الجسم', eyes: 'العينين', arms: 'الذراعين' };
+    const COLORS = ['#6c8cff', '#8a5cff', '#ffc83d', '#38e08c', '#ff6fa8', '#ff8a3d'];
+    host.innerHTML = `<div class="card fade-in"><h2 class="qtext center">🤖 ROBOT LAB — مصنع الروبوت</h2><div class="designer">
+      <div class="preview"><div class="robot-wrap alive" id="pv"></div><p class="muted">شكل روبوتك لحظة بلحظة</p></div>
+      <div>${Object.keys(OPT).map(k => `<div class="grp"><h3>${LAB[k]}</h3><div class="chips">${OPT[k].map(o => `<button class="choice ${D[k] === o[0] ? 'on' : ''}" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>`).join('')}
+      <div class="grp"><h3>إكسسوار 🎁</h3><div class="chips">${ACCS.map(a => { const un = a.ok(); return `<button class="choice ${D.acc === a.id ? 'on' : ''} ${un ? '' : 'locked'}" data-k="acc" data-v="${a.id}" data-hint="${a.hint}">${un ? '' : '🔒 '}${a.n}</button>`; }).join('')}</div></div>
+      <div class="grp"><h3>اللون</h3><div class="chips">${COLORS.map(c => `<button class="sw ${D.color === c ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="لون"></button>`).join('')}</div></div>
+      <div class="grp"><h3>اسم الروبوت</h3><input class="inp" id="rName" maxlength="14" placeholder="مثال: ROBO"></div>
+      <div class="center"><button class="btn gold big" id="mkBtn">🔩 صنّع الروبوت</button></div></div></div></div>`;
+    const draw = () => { $('#pv').innerHTML = robotSVG(D, 'happy'); };
+    draw();
+    host.onclick = e => {
+      const ch = e.target.closest('.choice'), sw = e.target.closest('.sw');
+      if (ch && ch.classList.contains('locked')) { sfx.bad(); toast('🔒 مقفول — ' + ch.dataset.hint); return; }
+      if (ch) { D[ch.dataset.k] = ch.dataset.v; $$(`.choice[data-k="${ch.dataset.k}"]`, host).forEach(x => x.classList.toggle('on', x === ch)); sfx.click(); draw(); }
+      if (sw) { D.color = sw.dataset.c; $$('.sw', host).forEach(x => x.classList.toggle('on', x === sw)); sfx.click(); draw(); }
+    };
+    $('#mkBtn').onclick = () => {
+      const name = $('#rName').value.trim();
+      if (!name) { const i = $('#rName'); i.style.animation = 'shake .4s'; setTimeout(() => { i.style.animation = ''; }, 450); toast('اكتب اسم لروبوتك الأول 😊'); i.focus(); return; }
+      host.onclick = null; sfx.click(); res({ ...D, name });
+    };
+  });
+}
+async function factory(host, d) {
+  const steps = ['تجهيز الخامات…', 'تركيب الرأس والجسم…', 'تركيب العينين والذراعين…', 'تلوين الروبوت…', 'اختبار الطاقة ⚡…'];
+  host.innerHTML = `<div class="card factory fade-in"><h2>🏭 مصنع الروبوت</h2><div class="robot-wrap alive" style="width:150px;margin:auto">${robotSVG(d, 'think')}</div><p id="fTxt" class="gain">${steps[0]}</p><div class="fbar"><i id="fBar"></i></div></div>`;
+  say('بنصنّع روبوتك دلوقتي… 🔧', 'think');
+  for (let i = 0; i < steps.length; i++) {
+    $('#fTxt').textContent = steps[i]; $('#fBar').style.width = ((i + 1) / steps.length * 100) + '%'; sfx.click(); await sleep(750);
+  }
+  sfx.win(); confetti(30);
+  $('#fTxt').textContent = '🎉 تم تصنيع الروبوت بنجاح!'; say('تم تصنيع الروبوت بنجاح! 🎉', 'wow');
+  await sleep(1300);
+}
+function exhibit(host, d) {
+  return new Promise(res => {
+    host.innerHTML = `<div class="hall fade-in"><div class="spot"></div><h2>🖼️ معرض الإبداع</h2>
+      <div class="alive" style="width:210px;margin:6px auto 0">${robotSVG(d, 'happy')}</div><div class="pedestal"></div>
+      <div class="plaque">${esc(d.name)} — تصميم الطالب: ${esc(S.name)}</div><div class="visitors" id="vis"></div>${galleryBlock()}
+      <p class="muted">الزوار وصلوا يتفرجوا على عملك…</p><button class="btn gold big" id="exDone" disabled>تمام ✨</button></div>`;
+    say('شوف! عملك معروض في المتحف مع بطاقة اسمك 🥹', 'wow');
+    const vis = $('#vis'); let n = 0;
+    const iv = setInterval(() => { n++; vis.textContent = '👏'.repeat(n) + ' ' + ['🧒', '👧', '👨‍🏫', '👩‍🔬'].slice(0, Math.min(n, 4)).join(' '); sfx.ok(); if (n >= 4) { clearInterval(iv); addPoints(20, vis); $('#exDone').disabled = false; } }, 700);
+    $('#exDone').onclick = () => { sfx.click(); res(); };
+  });
+}
+
+/* ---------- 11) قاعة الأبطال: شاشة الفوز ---------- */
+async function enterHall() {
+  if (S.busy) return; S.busy = true;
+  try { await gate(() => showWin()); } finally { S.busy = false; }
+}
+function showWin() {
+  clearSave(); S.finished = true; show('win'); updateHUD(); sfx.win();
+  const tier = tierOf();
+  const m100 = Math.max(0, Math.min(100, 100 - 3 * S.mistakes.reduce((x, y) => x + y, 0) - 2 * (S.hints || 0)));
+  const t100 = m100 >= 90 ? 'فنان الروبوت المبدع' : m100 >= 75 ? 'مبدع متميز' : m100 >= 50 ? 'صانع مجتهد' : 'فنان في بداية الطريق';
+  const grand = m100 >= 90 ? '<div class="plaque">🎖️ الشارة الكبرى: فنان مبدع</div>' : '';
+  const d = S.design || MASCOT, rn = S.design ? S.design.name : 'ROBO';
+  const sec = S.secrets.filter(Boolean).length;
+  $('#s-win').innerHTML = `<div class="win card center">
+    <div class="trophy">🏆</div><h1 class="title">مبروك يا ${esc(S.name)}!</h1>
+    <p class="cert">تم اعتمادك رسميًا كـ <b>مهندس متحف الروبوت</b> 🤖🏆</p>
+    <div class="plaque">🎯 نتيجتك النهائية: <b>${m100}/100</b> — ${t100}</div>${grand}<div class="win-stats"><div><small>النقاط</small><b>⭐ ${S.points}</b></div><div><small>الشارة</small><b>${tier.e} ${tier.n}</b></div><div><small>النجوم</small><b>★ ${S.stars.reduce((a, b) => a + b, 0)}/9</b></div><div><small>أفضل سلسلة</small><b>🔥 x${S.bestStreak}</b></div></div>
+    <div class="winbot alive">${robotSVG(d, 'happy')}</div><div class="plaque">${esc(rn)} — تصميم الطالب: ${esc(S.name)}</div>
+    <h3>🏅 شاراتك</h3><div class="badge-row">${badgeGrid()}</div><h3>🏆 لوحة الأبطال</h3>${boardHTML()}${galleryBlock()}
+    <div class="win-actions"><button class="btn gold" id="certBtn">📥 حمّل شهادتك</button><button class="btn gold" id="secBtn">${sec === 3 ? '🔐 افتح الغرفة السرية' : '🔒 غرفة سرية (' + sec + '/3)'}</button><button class="btn" id="againBtn">🔁 العب من جديد</button></div></div>`;
+  $('#secBtn').onclick = openSecretRoom;
+  $('#certBtn').onclick = downloadCert;
+  $('#againBtn').onclick = () => location.reload();
+  confetti(90);
+}
+async function openSecretRoom() {
+  const sec = S.secrets.filter(Boolean).length;
+  if (sec < 3) { sfx.bad(); openModal(`<div class="center"><div class="bigemoji">🔒</div><h2>الغرفة السرية مقفولة</h2><p>لقيت ${sec} من 3 قطع غامضة. فيه قطعة مستخبية (✦) في كل مرحلة… ابحث عنها لو لعبت تاني!</p></div>`, [{ t: 'تمام', cls: 'gold' }], { dismiss: true }); return; }
+  if (!S.badges.includes('secretroom')) { S.badges.push('secretroom'); addPoints(50); }
+  sfx.win(); confetti(50);
+  openModal(`<div class="center"><div class="bigemoji">🔐👑</div><h2>الغرفة السرية اتفتحت!</h2><p>هنا بيحتفظ المتحف بأول روبوت صنعوه من الخُردة. المتحف كله بيشكرك يا <b>${esc(S.name)}</b> لأنك لقيت كل الأسرار 🔎✨</p><p class="gain">+50 نقطة مكافأة!</p></div>`, [{ t: 'شكراً يا روبو 🤖', cls: 'gold' }], { dismiss: true });
+}
+
+/* ---------- 12) وضع المعلم (مخفي بكود) ---------- */
+async function teacherLogin() {
+  const p = openModal(`<h2>👩‍🏫 وضع المعلم</h2><p>اكتب كود المعلم:</p><input id="tCode" class="inp" type="password" autocomplete="off" placeholder="كود المعلم">`, [{ t: 'دخول', cls: 'gold' }, { t: 'إلغاء', cls: 'ghost' }], { dismiss: true });
+  $('#tCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('.modal-btns .btn').click(); });
+  setTimeout(() => { const i = $('#tCode'); if (i) i.focus(); }, 50);
+  const i = await p;
+  if (i !== 0) return;
+  if ((MV.tCode || '').trim().toUpperCase() !== TEACHER_CODE) { toast('الكود غير صحيح'); sfx.bad(); return; }
+  teacherDashboard();
+}
+function exportCSV() {
+  const all = loadAll();
+  const q = v => { let t = String(v ?? ''); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };   // حماية من صيغ Excel
+  const head = ['الاسم', 'النقاط', 'نسبة التقدم %', 'أنهى اللعبة', 'أخطاء المرحلة 1', 'أخطاء المرحلة 2', 'أخطاء المرحلة 3', 'نجوم المرحلة 1', 'نجوم المرحلة 2', 'نجوم المرحلة 3', 'عدد الشارات', 'الشارات', 'آخر لعب'];
+  const rows = all.map(r => {
+    const bs = (r.badges || []).filter(b => BADGES[b]);
+    return [r.name, r.points, r.pct, r.finished ? 'نعم' : 'لا', ...[0, 1, 2].map(i => (r.mistakes || [])[i] ?? ''), ...[0, 1, 2].map(i => (r.stars || [])[i] ?? ''), bs.length, bs.map(b => BADGES[b].n).join(' | '), new Date(r.t || Date.now()).toLocaleString('ar-EG')];
+  });
+  const csv = '﻿' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.download = 'robo-museum-results.csv';
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('📥 تم تصدير النتايج (يفتح في Excel)');
+}
+async function teacherDashboard() {
+  const all = loadAll(), n = all.length;
+  let html = '<h2>📊 لوحة المعلم</h2>';
+  if (!n) html += '<p><b>لسه مفيش نتايج متسجّلة.</b></p><p class="muted">النتايج بتظهر هنا بعد ما أي طالب يلعب على نفس المتصفح (حتى لو ما كمّلش اللعبة). جرّب تلعب جولة بأي اسم وارجع افتح وضع المعلم، وهتلاقي الاسم والنقاط والتقدم والشارات. البيانات بتتخزّن في المتصفح اللي اتلعبت عليه بس.</p>';
+  else {
+    const best = all.reduce((a, b) => b.points > a.points ? b : a), avg = Math.round(all.reduce((s, r) => s + r.points, 0) / n);
+    const errs = [0, 1, 2].map(i => all.reduce((s, r) => s + ((r.mistakes || [])[i] || 0), 0));
+    const worst = Math.max(...errs) === 0 ? 'لا أخطاء' : 'المرحلة ' + (errs.indexOf(Math.max(...errs)) + 1);
+    const comp = [0, 1, 2].map(i => Math.round(all.filter(r => (r.stageDone || [])[i]).length / n * 100));
+    const bc = {}; all.forEach(r => (r.badges || []).forEach(b => { if (BADGES[b]) bc[b] = (bc[b] || 0) + 1; }));
+    html += `<div class="stat-grid"><div>عدد الطلاب<b>${n}</b></div><div>أعلى نتيجة<b>${best.points}</b><small>${esc(best.name)}</small></div><div>المتوسط<b>${avg}</b></div><div>أكثر مرحلة أخطاء<b>${worst}</b></div></div>
+      <h3>نسبة إتمام كل مرحلة</h3><div class="stat-grid">${comp.map((c, i) => `<div>المرحلة ${i + 1}<b>${c}%</b></div>`).join('')}</div>
+      <h3>الشارات</h3><p>${Object.keys(bc).length ? Object.entries(bc).map(([b, c]) => `${BADGES[b].e} ${BADGES[b].n}: ${c}`).join(' • ') : 'لا شارات بعد'}</p>
+      <h3>الطلاب</h3><table class="t"><tr><th>الاسم</th><th>النقاط</th><th>التقدم</th><th>الشارات</th></tr>${all.slice().reverse().map(r => `<tr><td>${esc(r.name)}</td><td>${r.points}</td><td>${r.pct}%</td><td>${(r.badges || []).length}</td></tr>`).join('')}</table>`;
+  }
+  const i = await openModal(html, n ? [{ t: 'إغلاق', cls: 'gold' }, { t: '📥 تصدير Excel', cls: 'gold' }, { t: '🗑️ مسح البيانات', cls: 'ghost' }] : [{ t: 'إغلاق', cls: 'gold' }], { dismiss: true });
+  if (i === 1) { exportCSV(); return; }
+  if (i === 2) { const c = await openModal('<h2>تأكيد</h2><p>هل تريد مسح كل بيانات الطلاب؟</p>', [{ t: 'نعم، امسح', cls: 'gold' }, { t: 'إلغاء', cls: 'ghost' }]); if (c === 0) { saveAll([]); toast('تم مسح البيانات'); } }
+}
+
+/* ---------- 13) التشغيل: الدخول وربط الأزرار ---------- */
+function typeText(el, t) {
+  let i = 0;
+  const iv = setInterval(() => {
+    if (!el.isConnected) { clearInterval(iv); return; }
+    el.textContent = t.slice(0, ++i); if (i % 3 === 0) tone(640 + (i % 5) * 45, .03, 'square', .012);
+    if (i >= t.length) clearInterval(iv);
+  }, 30);
+}
+async function introStory() {
+  const L = ['متحف الروبوت فقد طاقته… والأنوار كلها انطفت! 🌑', 'أنا روبو، حارس المتحف. محتاج مساعد جديد يرجّع لنا الحياة ✨', 'هتبدأ كـ «متدرب صغير»: تجمع الخُردة، وتبني روبوت، وتعرض عملك الفني…', 'ولما تخلّص هتبقى «مهندس متحف الروبوت» رسميًا! 🏆'];
+  const moods = ['sad', 'think', 'happy', 'wow'];
+  for (let k = 0; k < L.length; k++) {
+    const last = k === L.length - 1;
+    const pr = openModal(`<div class="center"><h2>🏛️ قصة المتحف</h2><div class="story-bot">${robotSVG(MASCOT, moods[k])}</div><p class="typed" id="typed"></p><p class="muted">${k + 1} / ${L.length}</p></div>`,
+      last ? [{ t: 'أنا جاهز! 🚀', cls: 'gold' }] : [{ t: 'التالي ▶', cls: 'gold' }, { t: 'تخطّي ⏭️', cls: 'ghost' }]);
+    typeText($('#typed'), L[k]);
+    if ((await pr) === 1) break;
+  }
+}
+async function resumeGame() {
+  const o = readSave(); if (!o) { renderResume(); return; }
+  applySave(o); updateHUD(); S.busy = true;
+  await gate(() => { show('map'); renderMap(false); say('رجعت يا ' + S.name + '! كمّل من ' + (S.unlocked >= 3 ? 'قاعة الأبطال' : NODES[S.unlocked].t) + ' 🚀'); });
+  S.busy = false;
+}
+function renderResume() {
+  const o = readSave(), box = $('#resumeBox'); if (!box) return;
+  if (!o) { box.hidden = true; box.innerHTML = ''; return; }
+  const where = o.unlocked >= 3 ? 'قاعة الأبطال' : NODES[o.unlocked].t;
+  box.hidden = false;
+  box.innerHTML = `<p>👋 لقيت لعبة محفوظة لـ <b>${esc(o.name)}</b><br><small class="muted">هتكمّل من: ${esc(where)} • ⭐ ${Number(o.points) || 0}</small></p><button class="btn gold" id="resumeBtn">▶ كمّل من حيث وقفت</button><button class="btn ghost" id="newBtn">🆕 لعبة جديدة</button>`;
+  $('#resumeBtn').onclick = () => { sfx.click(); resumeGame(); };
+  $('#newBtn').onclick = () => { sfx.click(); box.hidden = true; $('#nameIn').focus(); };
+}
+async function startGame(name) {
+  freshState(); S.name = name; S.id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  try { localStorage.setItem('robo_last_name', name); } catch (e) { /* اختياري */ }
+  updateHUD(); saveProgress();
+  S.busy = true;
+  await gate(() => { show('map'); renderMap(false); say('أهلاً يا ' + name + '! أنا روبو 🤖'); });
+  await introStory();
+  S.busy = false;
+  say('اضغط على المهمة الأولى وتعالى نبدأ! 🚪');
+}
+function begin() {
+  const v = $('#nameIn').value.trim();
+  if (v.toUpperCase() === TEACHER_CODE) { $('#nameIn').value = ''; teacherDashboard(); return; }
+  if (v.length < 2) { const i = $('#nameIn'); i.style.animation = 'shake .4s'; setTimeout(() => { i.style.animation = ''; }, 450); toast('اكتب اسمك الأول عشان روبو يعرفك 😊'); sfx.bad(); i.focus(); return; }
+  sfx.click(); startGame(v);
+}
+function init() {
+  $('#loginRobo').innerHTML = `<div class="alive">${robotSVG(MASCOT, 'happy')}</div>`;
+  setMood('happy');
+  try { const ln = localStorage.getItem('robo_last_name'); if (ln) $('#nameIn').value = ln; } catch (e) { /* اختياري */ }
+  renderResume();
+  $('#startBtn').onclick = begin;
+  $('#nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') begin(); });
+  $('#teacherBtn').onclick = teacherLogin;
+  $('#bagBtn').onclick = openBag;
+  $('#badgeBtn').onclick = openBadges;
+  $('#sndBtn').onclick = () => { SOUND = !SOUND; $('#sndBtn').textContent = SOUND ? '🔊' : '🔇'; };
+  $('#exitBtn').onclick = async () => { const i = await openModal('<h2>🏠 الخروج من اللعبة؟</h2><p>تقدّمك اتحفظ عند آخر مهمة خلّصتها، وتقدر تكمّل من نفس المكان لما ترجع.</p>', [{ t: 'ارجع للعب', cls: 'gold' }, { t: 'اخرج', cls: 'ghost' }]); if (i === 1) location.reload(); };
+  let lastAct = Date.now();
+  ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { lastAct = Date.now(); }, true));
+  const IDLE = ['لسه معايا؟ 🤖 لو محتاج مساعدة اضغط على 💡', 'خد وقتك وفكّر… وأنا مستنيك!', 'ركّز في الخامة وشكلها، وهتعرف الإجابة 🔎'];
+  setInterval(() => {
+    if (document.body.dataset.screen === 'stage' && !$('#modal').classList.contains('open') && Date.now() - lastAct > 25000) {
+      lastAct = Date.now(); say(IDLE[Math.floor(Math.random() * IDLE.length)], 'think');
+    }
+  }, 5000);
+  window.addEventListener('resize', () => { if (document.body.dataset.screen === 'map') placeToken(S.unlocked, false); });
+}
+init();
+})();
+</script>
+</body>
+</html>
